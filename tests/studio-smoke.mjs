@@ -189,10 +189,29 @@ try {
   await page.waitForFunction(prior => document.querySelector('.react-flow__viewport')?.style.transform !== prior, beforePan);
   const panFps = await sampling;
   assert.equal((await api(path + '/draft')).snapshot.edges.length, 150);
+  await page.getByRole('button', { name: '← Projects' }).click();
+  await cleanup();
+  cleanup = undefined;
+  await page.getByLabel('Tên project').fill('Template smoke ' + randomUUID().slice(0,8));
+  await page.getByLabel('Kiến trúc mẫu').selectOption('T-03');
+  const templateCreated = page.waitForResponse(response => response.url().endsWith('/api/v1/projects') && response.request().method() === 'POST');
+  await page.getByRole('button', { name: 'Tạo project' }).click();
+  const copied = await (await templateCreated).json();
+  const templatePath = '/projects/' + copied.id;
+  cleanup = () => api(templatePath, 'DELETE');
+  assert.equal(copied.templateId, 'T-03');
+  await page.getByRole('button', {name:'Mở Architecture Studio'}).click();
+  await page.getByText('Workload & yêu cầu',{exact:true}).click();
+  await page.getByLabel('monthlyBudget · USD/month').fill('42.50');
+  await page.getByText('Đã lưu',{exact:true}).waitFor();
+  assert.equal((await api(templatePath + '/draft')).snapshot.constraints.monthlyBudget.value,'42.50');
+  await page.getByText('Chi phí EC2 / EBS',{exact:true}).click();
+  await page.getByRole('button',{name:'Ước tính nền tảng'}).click();
+  await page.getByText(/partial · USD/).waitFor();
   await cleanup();
   cleanup = undefined;
   assert.deepEqual(issues, []);
-  console.log(JSON.stringify({ catalog: [12, 17], canvas: true, dragAndDrop: true, layoutHashPreserved: true, invalidInput: true, undoRedo: true, nesting: true, reparent: true, cascadeDelete: true,
+  console.log(JSON.stringify({ catalog: [12, 17], templateWorkloadPricing: true, canvas: true, dragAndDrop: true, layoutHashPreserved: true, invalidInput: true, undoRedo: true, nesting: true, reparent: true, cascadeDelete: true,
     conflictRecovery: true, restore: true, stress: { nodes: 100, edges: 150, browserMountMs: render, panFps } }));
 } catch (error) {
   if (page) {

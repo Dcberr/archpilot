@@ -15,7 +15,7 @@ export const regions: readonly Region[];
 export function blankSnapshot(region: Region): Snapshot;
 export function digest(value: unknown): string;
 export function snapshotHashes(snapshot: Snapshot): { contentHash: string; semanticHash: string; workloadHash: string };
-export function validateGraph(snapshot: unknown): {
+export function validateGraph(snapshot: unknown, catalog?: ServiceCatalog): {
   valid: boolean;
   schemaVersion?: string;
   catalogVersion?: string;
@@ -33,8 +33,17 @@ export type CatalogResource = {
   regions: Region[]; availability: string; pricingDimensions: string[]; pricingCoverage: string; docsUrl: string; icon: string;
 };
 export type ServiceCatalog = {
-  version: string; regions: Region[];
+  version: string; regions: Region[]; evidence?: unknown[]; options?: { region: string; resourceType: string; field: string; values: string[]; source?: string; sourceSha256?: string }[];
   families: { id: string; name: string; category: string; icon: string; useCase: string; docsUrl: string }[];
   resources: CatalogResource[]; relations: Record<string, [string, string][]>;
 };
 export const serviceCatalog: ServiceCatalog;
+export type Template = { id: string; name: string; version: string; flow: string; assumptions: string[]; regions: readonly Region[]; source: string; snapshot: Snapshot };
+export function listTemplates(): Template[];
+export function templateCopy(id: unknown, version: unknown, region: Region): Snapshot | null;
+export type PriceRow = { region: Region | 'global'; geography?: string; publicationDate: string; meter: string; sku: string; source: string; sourceSha256: string; offerVersion: string; effectiveDate: string; attributes: Record<string,string>; dimensions: { rateCode: string; beginRange: string; endRange: string; unit: string; pricePerUnit: { USD: string } }[] };
+export const seedPrices: PriceRow[];
+export const seedCatalog: unknown[];
+export function estimateFoundation(snapshot: Snapshot, rows: PriceRow[], monthHours?: string): { currency: string; status: string; knownMonthlySubtotal: string; items: unknown[]; missing: unknown[]; monthHours: string; scope: string };
+
+export function lookupPrice(rows: PriceRow[], region: Region, meter: string, config?: Record<string,unknown>, context?: { currency?: string; term?: string; asOf?: string }): { row?: PriceRow; reason?: string };

@@ -1,0 +1,2428 @@
+[
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonEC2",
+    "meter": "ec2.compute-hours",
+    "sku": "CRAJUW7BTXFMT2UJ",
+    "productFamily": "Compute Instance",
+    "attributes": {
+      "servicecode": "AmazonEC2",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "instanceType": "t3.micro",
+      "currentGeneration": "Yes",
+      "instanceFamily": "General purpose",
+      "vcpu": "2",
+      "physicalProcessor": "Intel Skylake E5 2686 v5",
+      "clockSpeed": "3.1 GHz",
+      "memory": "1 GiB",
+      "storage": "EBS only",
+      "networkPerformance": "Up to 5 Gigabit",
+      "processorArchitecture": "64-bit",
+      "tenancy": "Shared",
+      "operatingSystem": "Linux",
+      "licenseModel": "No License required",
+      "usagetype": "BoxUsage:t3.micro",
+      "operation": "RunInstances",
+      "availabilityzone": "NA",
+      "capacitystatus": "Used",
+      "classicnetworkingsupport": "false",
+      "dedicatedEbsThroughput": "Up to 2085 Mbps",
+      "dedicatedEbsThroughputDescription": "87 Mbps",
+      "ecu": "NA",
+      "enhancedNetworkingSupported": "No",
+      "gpuMemory": "NA",
+      "instanceFamilyCategory": "General Purpose",
+      "intelAvxAvailable": "Yes",
+      "intelAvx2Available": "Yes",
+      "intelTurboAvailable": "Yes",
+      "marketoption": "OnDemand",
+      "normalizationSizeFactor": "0.5",
+      "preInstalledSw": "NA",
+      "processorFeatures": "AVX; AVX2; Intel AVX; Intel AVX2; Intel AVX512; Intel Turbo",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Elastic Compute Cloud",
+      "vpcnetworkingsupport": "true"
+    },
+    "offerVersion": "20261224172308",
+    "publicationDate": "2026-12-24T17:23:08Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "CRAJUW7BTXFMT2UJ.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Hrs",
+        "pricePerUnit": {
+          "USD": "0.0104000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/us-east-1/index.json",
+    "sourceSha256": "869bcd9d66ab0f8c93f7581d4aeb7e49ced8800b41a3be983f400024f652c0f9"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonEC2",
+    "meter": "ebs.gp3-storage",
+    "sku": "JG3KUJMBRGHV3N8G",
+    "productFamily": "Storage",
+    "attributes": {
+      "servicecode": "AmazonEC2",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "storageMedia": "SSD-backed",
+      "volumeType": "General Purpose",
+      "maxVolumeSize": "64 TiB",
+      "maxIopsvolume": "80000",
+      "maxThroughputvolume": "2000 MiB/s",
+      "group": "EBS Storage",
+      "usagetype": "EBS:VolumeUsage.gp3",
+      "operation": "",
+      "ebsAzConfiguration": "single-az",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Elastic Compute Cloud",
+      "volumeApiName": "gp3"
+    },
+    "offerVersion": "20261224172308",
+    "publicationDate": "2026-12-24T17:23:08Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "JG3KUJMBRGHV3N8G.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.0800000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/us-east-1/index.json",
+    "sourceSha256": "869bcd9d66ab0f8c93f7581d4aeb7e49ced8800b41a3be983f400024f652c0f9"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonEC2",
+    "meter": "ebs.gp3-throughput",
+    "sku": "SQUFRQX4K92S4SBB",
+    "productFamily": "Provisioned Throughput",
+    "attributes": {
+      "servicecode": "AmazonEC2",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "provisioned": "Yes",
+      "group": "EBS Throughput",
+      "groupDescription": "Charge per Provisioned mbps",
+      "usagetype": "EBS:VolumeP-Throughput.gp3",
+      "operation": "",
+      "ebsAzConfiguration": "single-az",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Elastic Compute Cloud",
+      "volumeApiName": "gp3"
+    },
+    "offerVersion": "20261224172308",
+    "publicationDate": "2026-12-24T17:23:08Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "SQUFRQX4K92S4SBB.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GiBps-mo",
+        "pricePerUnit": {
+          "USD": "40.9600000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/us-east-1/index.json",
+    "sourceSha256": "869bcd9d66ab0f8c93f7581d4aeb7e49ced8800b41a3be983f400024f652c0f9"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonEC2",
+    "meter": "ebs.gp3-iops",
+    "sku": "7Q58NR58VQEASA4W",
+    "productFamily": "System Operation",
+    "attributes": {
+      "servicecode": "AmazonEC2",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "provisioned": "Yes",
+      "group": "EBS IOPS",
+      "groupDescription": "IOPS",
+      "usagetype": "EBS:VolumeP-IOPS.gp3",
+      "operation": "",
+      "ebsAzConfiguration": "single-az",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Elastic Compute Cloud",
+      "volumeApiName": "gp3"
+    },
+    "offerVersion": "20261224172308",
+    "publicationDate": "2026-12-24T17:23:08Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "7Q58NR58VQEASA4W.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "IOPS-Mo",
+        "pricePerUnit": {
+          "USD": "0.0050000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/us-east-1/index.json",
+    "sourceSha256": "869bcd9d66ab0f8c93f7581d4aeb7e49ced8800b41a3be983f400024f652c0f9"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AWSLambda",
+    "meter": "lambda.requests",
+    "sku": "GU2ZS9HVP6QTQ7KE",
+    "productFamily": "Serverless",
+    "attributes": {
+      "servicecode": "AWSLambda",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "group": "AWS-Lambda-Requests",
+      "groupDescription": "Invocation call for a Lambda function",
+      "usagetype": "Request",
+      "operation": "",
+      "regionCode": "us-east-1",
+      "servicename": "AWS Lambda"
+    },
+    "offerVersion": "20261210235912",
+    "publicationDate": "2026-12-10T23:59:12Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "GU2ZS9HVP6QTQ7KE.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000002000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/current/us-east-1/index.json",
+    "sourceSha256": "5b2f24ba2b65007ee0aac6ecf5d75e5db81f88b3333a4073bf552cddee394db2"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AWSLambda",
+    "meter": "lambda.compute",
+    "sku": "TG3M4CAGBA3NYQBH",
+    "productFamily": "Serverless",
+    "attributes": {
+      "servicecode": "AWSLambda",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "group": "AWS-Lambda-Duration",
+      "groupDescription": "Invocation duration weighted by memory assigned to function, measured in GB-s",
+      "usagetype": "Lambda-GB-Second",
+      "operation": "",
+      "regionCode": "us-east-1",
+      "servicename": "AWS Lambda"
+    },
+    "offerVersion": "20261210235912",
+    "publicationDate": "2026-12-10T23:59:12Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "TG3M4CAGBA3NYQBH.JRTCKXETXF.CUKFZ388N3",
+        "beginRange": "0",
+        "endRange": "6000000000",
+        "unit": "Lambda-GB-Second",
+        "pricePerUnit": {
+          "USD": "0.0000166667"
+        }
+      },
+      {
+        "rateCode": "TG3M4CAGBA3NYQBH.JRTCKXETXF.QZE2SB4KVB",
+        "beginRange": "6000000000",
+        "endRange": "15000000000",
+        "unit": "Lambda-GB-Second",
+        "pricePerUnit": {
+          "USD": "0.0000150000"
+        }
+      },
+      {
+        "rateCode": "TG3M4CAGBA3NYQBH.JRTCKXETXF.V7R92EXG27",
+        "beginRange": "15000000000",
+        "endRange": "Inf",
+        "unit": "Lambda-GB-Second",
+        "pricePerUnit": {
+          "USD": "0.0000133334"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/current/us-east-1/index.json",
+    "sourceSha256": "5b2f24ba2b65007ee0aac6ecf5d75e5db81f88b3333a4073bf552cddee394db2"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonS3",
+    "meter": "s3.put",
+    "sku": "E9YHNFENF4XQBZR6",
+    "productFamily": "API Request",
+    "attributes": {
+      "servicecode": "AmazonS3",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "group": "S3-API-Tier1",
+      "groupDescription": "PUT/COPY/POST or LIST requests",
+      "usagetype": "Requests-Tier1",
+      "operation": "",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Simple Storage Service"
+    },
+    "offerVersion": "20261214230727",
+    "publicationDate": "2026-12-14T23:07:27Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "E9YHNFENF4XQBZR6.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000050000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/us-east-1/index.json",
+    "sourceSha256": "d135e5044e95cb9f19823e25bc44146ff94d7199076d3676b6f4140f5e82318e"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonS3",
+    "meter": "s3.get",
+    "sku": "ZWQ6Q48CRJXX4FXE",
+    "productFamily": "API Request",
+    "attributes": {
+      "servicecode": "AmazonS3",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "group": "S3-API-Tier2",
+      "groupDescription": "GET and all other requests",
+      "usagetype": "Requests-Tier2",
+      "operation": "",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Simple Storage Service"
+    },
+    "offerVersion": "20261214230727",
+    "publicationDate": "2026-12-14T23:07:27Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "ZWQ6Q48CRJXX4FXE.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000004000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/us-east-1/index.json",
+    "sourceSha256": "d135e5044e95cb9f19823e25bc44146ff94d7199076d3676b6f4140f5e82318e"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonS3",
+    "meter": "s3.standard-storage",
+    "sku": "WP9ANXZGBYYSGJEA",
+    "productFamily": "Storage",
+    "attributes": {
+      "servicecode": "AmazonS3",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "availability": "99.99%",
+      "storageClass": "General Purpose",
+      "volumeType": "Standard",
+      "usagetype": "TimedStorage-ByteHrs",
+      "operation": "",
+      "durability": "99.999999999%",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Simple Storage Service"
+    },
+    "offerVersion": "20261214230727",
+    "publicationDate": "2026-12-14T23:07:27Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "WP9ANXZGBYYSGJEA.JRTCKXETXF.PGHJ3S3EYE",
+        "beginRange": "0",
+        "endRange": "51200",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.0230000000"
+        }
+      },
+      {
+        "rateCode": "WP9ANXZGBYYSGJEA.JRTCKXETXF.D42MF2PVJS",
+        "beginRange": "51200",
+        "endRange": "512000",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.0220000000"
+        }
+      },
+      {
+        "rateCode": "WP9ANXZGBYYSGJEA.JRTCKXETXF.PXJDJ3YRG3",
+        "beginRange": "512000",
+        "endRange": "Inf",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.0210000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/us-east-1/index.json",
+    "sourceSha256": "d135e5044e95cb9f19823e25bc44146ff94d7199076d3676b6f4140f5e82318e"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonEC2",
+    "meter": "ebs.gp3-throughput",
+    "sku": "KCVPP3N98SG7VR3P",
+    "productFamily": "Provisioned Throughput",
+    "attributes": {
+      "servicecode": "AmazonEC2",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "provisioned": "Yes",
+      "group": "EBS Throughput",
+      "groupDescription": "Charge per Provisioned mbps",
+      "usagetype": "APS1-EBS:VolumeP-Throughput.gp3",
+      "operation": "",
+      "ebsAzConfiguration": "single-az",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Elastic Compute Cloud",
+      "volumeApiName": "gp3"
+    },
+    "offerVersion": "20261224172308",
+    "publicationDate": "2026-12-24T17:23:08Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "KCVPP3N98SG7VR3P.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GiBps-mo",
+        "pricePerUnit": {
+          "USD": "49.1520000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/ap-southeast-1/index.json",
+    "sourceSha256": "7c39b670c5104b5d165cc690ce585240aab3d0a387dec1eb98563d6d2703ffbc"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonEC2",
+    "meter": "ebs.gp3-iops",
+    "sku": "2E2UPG87QNW3YXTR",
+    "productFamily": "System Operation",
+    "attributes": {
+      "servicecode": "AmazonEC2",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "provisioned": "Yes",
+      "group": "EBS IOPS",
+      "groupDescription": "IOPS",
+      "usagetype": "APS1-EBS:VolumeP-IOPS.gp3",
+      "operation": "",
+      "ebsAzConfiguration": "single-az",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Elastic Compute Cloud",
+      "volumeApiName": "gp3"
+    },
+    "offerVersion": "20261224172308",
+    "publicationDate": "2026-12-24T17:23:08Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "2E2UPG87QNW3YXTR.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "IOPS-Mo",
+        "pricePerUnit": {
+          "USD": "0.0060000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/ap-southeast-1/index.json",
+    "sourceSha256": "7c39b670c5104b5d165cc690ce585240aab3d0a387dec1eb98563d6d2703ffbc"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonEC2",
+    "meter": "ec2.compute-hours",
+    "sku": "QSDQ6KJH7YR3M6U3",
+    "productFamily": "Compute Instance",
+    "attributes": {
+      "servicecode": "AmazonEC2",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "instanceType": "t3.micro",
+      "currentGeneration": "Yes",
+      "instanceFamily": "General purpose",
+      "vcpu": "2",
+      "physicalProcessor": "Intel Skylake E5 2686 v5",
+      "clockSpeed": "3.1 GHz",
+      "memory": "1 GiB",
+      "storage": "EBS only",
+      "networkPerformance": "Up to 5 Gigabit",
+      "processorArchitecture": "64-bit",
+      "tenancy": "Shared",
+      "operatingSystem": "Linux",
+      "licenseModel": "No License required",
+      "usagetype": "APS1-BoxUsage:t3.micro",
+      "operation": "RunInstances",
+      "availabilityzone": "NA",
+      "capacitystatus": "Used",
+      "classicnetworkingsupport": "false",
+      "dedicatedEbsThroughput": "Up to 2085 Mbps",
+      "dedicatedEbsThroughputDescription": "87 Mbps",
+      "ecu": "NA",
+      "enhancedNetworkingSupported": "No",
+      "gpuMemory": "NA",
+      "instanceFamilyCategory": "General Purpose",
+      "intelAvxAvailable": "Yes",
+      "intelAvx2Available": "Yes",
+      "intelTurboAvailable": "Yes",
+      "marketoption": "OnDemand",
+      "normalizationSizeFactor": "0.5",
+      "preInstalledSw": "NA",
+      "processorFeatures": "AVX; AVX2; Intel AVX; Intel AVX2; Intel AVX512; Intel Turbo",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Elastic Compute Cloud",
+      "vpcnetworkingsupport": "true"
+    },
+    "offerVersion": "20261224172308",
+    "publicationDate": "2026-12-24T17:23:08Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "QSDQ6KJH7YR3M6U3.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Hrs",
+        "pricePerUnit": {
+          "USD": "0.0132000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/ap-southeast-1/index.json",
+    "sourceSha256": "7c39b670c5104b5d165cc690ce585240aab3d0a387dec1eb98563d6d2703ffbc"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonEC2",
+    "meter": "ebs.gp3-storage",
+    "sku": "X8SY8CJFS8WV7VQN",
+    "productFamily": "Storage",
+    "attributes": {
+      "servicecode": "AmazonEC2",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "storageMedia": "SSD-backed",
+      "volumeType": "General Purpose",
+      "maxVolumeSize": "64 TiB",
+      "maxIopsvolume": "80000",
+      "maxThroughputvolume": "2000 MiB/s",
+      "group": "EBS Storage",
+      "usagetype": "APS1-EBS:VolumeUsage.gp3",
+      "operation": "",
+      "ebsAzConfiguration": "single-az",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Elastic Compute Cloud",
+      "volumeApiName": "gp3"
+    },
+    "offerVersion": "20261224172308",
+    "publicationDate": "2026-12-24T17:23:08Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "X8SY8CJFS8WV7VQN.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.0960000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/ap-southeast-1/index.json",
+    "sourceSha256": "7c39b670c5104b5d165cc690ce585240aab3d0a387dec1eb98563d6d2703ffbc"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AWSLambda",
+    "meter": "lambda.requests",
+    "sku": "36D3E7396ZKUSWWW",
+    "productFamily": "Serverless",
+    "attributes": {
+      "servicecode": "AWSLambda",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "group": "AWS-Lambda-Requests",
+      "groupDescription": "Invocation call for a Lambda function",
+      "usagetype": "APS1-Request",
+      "operation": "",
+      "regionCode": "ap-southeast-1",
+      "servicename": "AWS Lambda"
+    },
+    "offerVersion": "20261210235912",
+    "publicationDate": "2026-12-10T23:59:12Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "36D3E7396ZKUSWWW.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Request",
+        "pricePerUnit": {
+          "USD": "0.0000002000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/current/ap-southeast-1/index.json",
+    "sourceSha256": "4503b312ef3c36d2efa5d3c8a9ced7da52b49b4558fb5cc7ee0a89ae90f38525"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AWSLambda",
+    "meter": "lambda.compute",
+    "sku": "67ZV6RMYY72YSRDC",
+    "productFamily": "Serverless",
+    "attributes": {
+      "servicecode": "AWSLambda",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "group": "AWS-Lambda-Duration",
+      "groupDescription": "Invocation duration weighted by memory assigned to function, measured in GB-s",
+      "usagetype": "APS1-Lambda-GB-Second",
+      "operation": "",
+      "regionCode": "ap-southeast-1",
+      "servicename": "AWS Lambda"
+    },
+    "offerVersion": "20261210235912",
+    "publicationDate": "2026-12-10T23:59:12Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "67ZV6RMYY72YSRDC.JRTCKXETXF.CUKFZ388N3",
+        "beginRange": "0",
+        "endRange": "6000000000",
+        "unit": "Lambda-GB-Second",
+        "pricePerUnit": {
+          "USD": "0.0000166667"
+        }
+      },
+      {
+        "rateCode": "67ZV6RMYY72YSRDC.JRTCKXETXF.QZE2SB4KVB",
+        "beginRange": "6000000000",
+        "endRange": "15000000000",
+        "unit": "Lambda-GB-Second",
+        "pricePerUnit": {
+          "USD": "0.0000150000"
+        }
+      },
+      {
+        "rateCode": "67ZV6RMYY72YSRDC.JRTCKXETXF.V7R92EXG27",
+        "beginRange": "15000000000",
+        "endRange": "Inf",
+        "unit": "Lambda-GB-Second",
+        "pricePerUnit": {
+          "USD": "0.0000133334"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/current/ap-southeast-1/index.json",
+    "sourceSha256": "4503b312ef3c36d2efa5d3c8a9ced7da52b49b4558fb5cc7ee0a89ae90f38525"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonS3",
+    "meter": "s3.put",
+    "sku": "VHRJWKRHEA6VHEFY",
+    "productFamily": "API Request",
+    "attributes": {
+      "servicecode": "AmazonS3",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "group": "S3-API-Tier1",
+      "groupDescription": "PUT/COPY/POST or LIST requests",
+      "usagetype": "APS1-Requests-Tier1",
+      "operation": "",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Simple Storage Service"
+    },
+    "offerVersion": "20261214230727",
+    "publicationDate": "2026-12-14T23:07:27Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "VHRJWKRHEA6VHEFY.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000050000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/ap-southeast-1/index.json",
+    "sourceSha256": "a43ccaba118aa90ba7b274b92191d82b9ea002699d13460e7565f9668956a952"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonS3",
+    "meter": "s3.standard-storage",
+    "sku": "M6MTARCQFUQBQ2V3",
+    "productFamily": "Storage",
+    "attributes": {
+      "servicecode": "AmazonS3",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "availability": "99.99%",
+      "storageClass": "General Purpose",
+      "volumeType": "Standard",
+      "usagetype": "APS1-TimedStorage-ByteHrs",
+      "operation": "",
+      "durability": "99.999999999%",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Simple Storage Service"
+    },
+    "offerVersion": "20261214230727",
+    "publicationDate": "2026-12-14T23:07:27Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "M6MTARCQFUQBQ2V3.JRTCKXETXF.PGHJ3S3EYE",
+        "beginRange": "0",
+        "endRange": "51200",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.0250000000"
+        }
+      },
+      {
+        "rateCode": "M6MTARCQFUQBQ2V3.JRTCKXETXF.D42MF2PVJS",
+        "beginRange": "51200",
+        "endRange": "512000",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.0240000000"
+        }
+      },
+      {
+        "rateCode": "M6MTARCQFUQBQ2V3.JRTCKXETXF.PXJDJ3YRG3",
+        "beginRange": "512000",
+        "endRange": "Inf",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.0230000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/ap-southeast-1/index.json",
+    "sourceSha256": "a43ccaba118aa90ba7b274b92191d82b9ea002699d13460e7565f9668956a952"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonS3",
+    "meter": "s3.get",
+    "sku": "T469UNPYX78434EG",
+    "productFamily": "API Request",
+    "attributes": {
+      "servicecode": "AmazonS3",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "group": "S3-API-Tier2",
+      "groupDescription": "GET and all other requests",
+      "usagetype": "APS1-Requests-Tier2",
+      "operation": "",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Simple Storage Service"
+    },
+    "offerVersion": "20261214230727",
+    "publicationDate": "2026-12-14T23:07:27Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "T469UNPYX78434EG.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000004000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/ap-southeast-1/index.json",
+    "sourceSha256": "a43ccaba118aa90ba7b274b92191d82b9ea002699d13460e7565f9668956a952"
+  },
+  {
+    "region": "global",
+    "geography": "United States",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.https-requests",
+    "sku": "NPFD6SEH9MXS8M4J",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "United States",
+      "locationType": "AWS Edge Location",
+      "usagetype": "US-Requests-Tier2-HTTPS",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTPS GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier2",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "NPFD6SEH9MXS8M4J.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000010000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "United States",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.viewer-data-out",
+    "sku": "GV2WFGX37Q9PDSHF",
+    "productFamily": "Data Transfer",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "transferType": "CloudFront Outbound",
+      "fromLocation": "United States",
+      "fromLocationType": "AWS Edge Location",
+      "toLocation": "External",
+      "toLocationType": "Other",
+      "usagetype": "US-DataTransfer-Out-Bytes",
+      "operation": "",
+      "fromRegionCode": "",
+      "servicename": "Amazon CloudFront",
+      "toRegionCode": ""
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "GV2WFGX37Q9PDSHF.JRTCKXETXF.Q3Z75P77EN",
+        "beginRange": "0",
+        "endRange": "10240",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0850000000"
+        }
+      },
+      {
+        "rateCode": "GV2WFGX37Q9PDSHF.JRTCKXETXF.VF6T3GAUKQ",
+        "beginRange": "10240",
+        "endRange": "51200",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0800000000"
+        }
+      },
+      {
+        "rateCode": "GV2WFGX37Q9PDSHF.JRTCKXETXF.N9EW5UVVPA",
+        "beginRange": "51200",
+        "endRange": "153600",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0600000000"
+        }
+      },
+      {
+        "rateCode": "GV2WFGX37Q9PDSHF.JRTCKXETXF.AZ7GJS7NVF",
+        "beginRange": "153600",
+        "endRange": "512000",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0400000000"
+        }
+      },
+      {
+        "rateCode": "GV2WFGX37Q9PDSHF.JRTCKXETXF.3B9CK5AZ6J",
+        "beginRange": "512000",
+        "endRange": "1048576",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0300000000"
+        }
+      },
+      {
+        "rateCode": "GV2WFGX37Q9PDSHF.JRTCKXETXF.RBMR72YW69",
+        "beginRange": "1048576",
+        "endRange": "5242880",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0250000000"
+        }
+      },
+      {
+        "rateCode": "GV2WFGX37Q9PDSHF.JRTCKXETXF.SW9U2ZKBYX",
+        "beginRange": "5242880",
+        "endRange": "Inf",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0200000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "South Africa",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.http-requests",
+    "sku": "DBGSFNJ3SZ63XQKN",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "South Africa",
+      "locationType": "AWS Edge Location",
+      "usagetype": "ZA-Requests-Tier1",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTP GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier1",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "DBGSFNJ3SZ63XQKN.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000009000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Asia Pacific",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.http-requests",
+    "sku": "SFU45WD2UEM4A5NA",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "Asia Pacific",
+      "locationType": "AWS Edge Location",
+      "usagetype": "AP-Requests-Tier1",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTP GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier1",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "SFU45WD2UEM4A5NA.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000009000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Australia",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.viewer-data-out",
+    "sku": "8JNNPNBQD9DSHV5K",
+    "productFamily": "Data Transfer",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "transferType": "CloudFront Outbound",
+      "fromLocation": "Australia",
+      "fromLocationType": "AWS Edge Location",
+      "toLocation": "External",
+      "toLocationType": "Other",
+      "usagetype": "AU-DataTransfer-Out-Bytes",
+      "operation": "",
+      "fromRegionCode": "",
+      "servicename": "Amazon CloudFront",
+      "toRegionCode": ""
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "8JNNPNBQD9DSHV5K.JRTCKXETXF.Q3Z75P77EN",
+        "beginRange": "0",
+        "endRange": "10240",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.1140000000"
+        }
+      },
+      {
+        "rateCode": "8JNNPNBQD9DSHV5K.JRTCKXETXF.VF6T3GAUKQ",
+        "beginRange": "10240",
+        "endRange": "51200",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0980000000"
+        }
+      },
+      {
+        "rateCode": "8JNNPNBQD9DSHV5K.JRTCKXETXF.N9EW5UVVPA",
+        "beginRange": "51200",
+        "endRange": "153600",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0940000000"
+        }
+      },
+      {
+        "rateCode": "8JNNPNBQD9DSHV5K.JRTCKXETXF.AZ7GJS7NVF",
+        "beginRange": "153600",
+        "endRange": "512000",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0920000000"
+        }
+      },
+      {
+        "rateCode": "8JNNPNBQD9DSHV5K.JRTCKXETXF.3B9CK5AZ6J",
+        "beginRange": "512000",
+        "endRange": "1048576",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0900000000"
+        }
+      },
+      {
+        "rateCode": "8JNNPNBQD9DSHV5K.JRTCKXETXF.RBMR72YW69",
+        "beginRange": "1048576",
+        "endRange": "5242880",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0850000000"
+        }
+      },
+      {
+        "rateCode": "8JNNPNBQD9DSHV5K.JRTCKXETXF.SW9U2ZKBYX",
+        "beginRange": "5242880",
+        "endRange": "Inf",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0800000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "South Africa",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.viewer-data-out",
+    "sku": "84Z32PF576RHPTMX",
+    "productFamily": "Data Transfer",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "transferType": "CloudFront Outbound",
+      "fromLocation": "South Africa",
+      "fromLocationType": "AWS Edge Location",
+      "toLocation": "External",
+      "toLocationType": "Other",
+      "usagetype": "ZA-DataTransfer-Out-Bytes",
+      "operation": "",
+      "fromRegionCode": "",
+      "servicename": "Amazon CloudFront",
+      "toRegionCode": ""
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "84Z32PF576RHPTMX.JRTCKXETXF.Q3Z75P77EN",
+        "beginRange": "0",
+        "endRange": "10240",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.1100000000"
+        }
+      },
+      {
+        "rateCode": "84Z32PF576RHPTMX.JRTCKXETXF.VF6T3GAUKQ",
+        "beginRange": "10240",
+        "endRange": "51200",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.1050000000"
+        }
+      },
+      {
+        "rateCode": "84Z32PF576RHPTMX.JRTCKXETXF.N9EW5UVVPA",
+        "beginRange": "51200",
+        "endRange": "153600",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0900000000"
+        }
+      },
+      {
+        "rateCode": "84Z32PF576RHPTMX.JRTCKXETXF.AZ7GJS7NVF",
+        "beginRange": "153600",
+        "endRange": "512000",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0800000000"
+        }
+      },
+      {
+        "rateCode": "84Z32PF576RHPTMX.JRTCKXETXF.3B9CK5AZ6J",
+        "beginRange": "512000",
+        "endRange": "1048576",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0600000000"
+        }
+      },
+      {
+        "rateCode": "84Z32PF576RHPTMX.JRTCKXETXF.RBMR72YW69",
+        "beginRange": "1048576",
+        "endRange": "5242880",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0500000000"
+        }
+      },
+      {
+        "rateCode": "84Z32PF576RHPTMX.JRTCKXETXF.SW9U2ZKBYX",
+        "beginRange": "5242880",
+        "endRange": "Inf",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0400000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "South America",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.viewer-data-out",
+    "sku": "ZT3N6V49SHDM9P3G",
+    "productFamily": "Data Transfer",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "transferType": "CloudFront Outbound",
+      "fromLocation": "South America",
+      "fromLocationType": "AWS Edge Location",
+      "toLocation": "External",
+      "toLocationType": "Other",
+      "usagetype": "SA-DataTransfer-Out-Bytes",
+      "operation": "",
+      "fromRegionCode": "",
+      "servicename": "Amazon CloudFront",
+      "toRegionCode": ""
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "ZT3N6V49SHDM9P3G.JRTCKXETXF.Q3Z75P77EN",
+        "beginRange": "0",
+        "endRange": "10240",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.1100000000"
+        }
+      },
+      {
+        "rateCode": "ZT3N6V49SHDM9P3G.JRTCKXETXF.VF6T3GAUKQ",
+        "beginRange": "10240",
+        "endRange": "51200",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.1050000000"
+        }
+      },
+      {
+        "rateCode": "ZT3N6V49SHDM9P3G.JRTCKXETXF.N9EW5UVVPA",
+        "beginRange": "51200",
+        "endRange": "153600",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0900000000"
+        }
+      },
+      {
+        "rateCode": "ZT3N6V49SHDM9P3G.JRTCKXETXF.AZ7GJS7NVF",
+        "beginRange": "153600",
+        "endRange": "512000",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0800000000"
+        }
+      },
+      {
+        "rateCode": "ZT3N6V49SHDM9P3G.JRTCKXETXF.3B9CK5AZ6J",
+        "beginRange": "512000",
+        "endRange": "1048576",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0600000000"
+        }
+      },
+      {
+        "rateCode": "ZT3N6V49SHDM9P3G.JRTCKXETXF.RBMR72YW69",
+        "beginRange": "1048576",
+        "endRange": "5242880",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0500000000"
+        }
+      },
+      {
+        "rateCode": "ZT3N6V49SHDM9P3G.JRTCKXETXF.SW9U2ZKBYX",
+        "beginRange": "5242880",
+        "endRange": "Inf",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0400000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Asia Pacific",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.https-requests",
+    "sku": "W6KHTEW6VCKTZFTR",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "Asia Pacific",
+      "locationType": "AWS Edge Location",
+      "usagetype": "AP-Requests-Tier2-HTTPS",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTPS GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier2",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "W6KHTEW6VCKTZFTR.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000012000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Middle East",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.http-requests",
+    "sku": "PZRBP77D3SW5RU5P",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "Middle East",
+      "locationType": "AWS Edge Location",
+      "usagetype": "ME-Requests-Tier1",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTP GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier1",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "PZRBP77D3SW5RU5P.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000009000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "South Africa",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.https-requests",
+    "sku": "STAW4JYR23PMGDK7",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "South Africa",
+      "locationType": "AWS Edge Location",
+      "usagetype": "ZA-Requests-Tier2-HTTPS",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTPS GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier2",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "STAW4JYR23PMGDK7.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000012000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "South America",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.http-requests",
+    "sku": "W5Z79UDE6RKXCRMP",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "South America",
+      "locationType": "AWS Edge Location",
+      "usagetype": "SA-Requests-Tier1",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTP GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier1",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "W5Z79UDE6RKXCRMP.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000016000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "South America",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.https-requests",
+    "sku": "FUWQBJC8EW2AP9J4",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "South America",
+      "locationType": "AWS Edge Location",
+      "usagetype": "SA-Requests-Tier2-HTTPS",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTPS GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier2",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "FUWQBJC8EW2AP9J4.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000022000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Europe",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.viewer-data-out",
+    "sku": "VU3485RNDU6HBQF6",
+    "productFamily": "Data Transfer",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "transferType": "CloudFront Outbound",
+      "fromLocation": "Europe",
+      "fromLocationType": "AWS Edge Location",
+      "toLocation": "External",
+      "toLocationType": "Other",
+      "usagetype": "EU-DataTransfer-Out-Bytes",
+      "operation": "",
+      "fromRegionCode": "",
+      "servicename": "Amazon CloudFront",
+      "toRegionCode": ""
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "VU3485RNDU6HBQF6.JRTCKXETXF.Q3Z75P77EN",
+        "beginRange": "0",
+        "endRange": "10240",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0850000000"
+        }
+      },
+      {
+        "rateCode": "VU3485RNDU6HBQF6.JRTCKXETXF.VF6T3GAUKQ",
+        "beginRange": "10240",
+        "endRange": "51200",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0800000000"
+        }
+      },
+      {
+        "rateCode": "VU3485RNDU6HBQF6.JRTCKXETXF.N9EW5UVVPA",
+        "beginRange": "51200",
+        "endRange": "153600",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0600000000"
+        }
+      },
+      {
+        "rateCode": "VU3485RNDU6HBQF6.JRTCKXETXF.AZ7GJS7NVF",
+        "beginRange": "153600",
+        "endRange": "512000",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0400000000"
+        }
+      },
+      {
+        "rateCode": "VU3485RNDU6HBQF6.JRTCKXETXF.3B9CK5AZ6J",
+        "beginRange": "512000",
+        "endRange": "1048576",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0300000000"
+        }
+      },
+      {
+        "rateCode": "VU3485RNDU6HBQF6.JRTCKXETXF.RBMR72YW69",
+        "beginRange": "1048576",
+        "endRange": "5242880",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0250000000"
+        }
+      },
+      {
+        "rateCode": "VU3485RNDU6HBQF6.JRTCKXETXF.SW9U2ZKBYX",
+        "beginRange": "5242880",
+        "endRange": "Inf",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0200000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Europe",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.https-requests",
+    "sku": "YA5QZD7XG45UGHCH",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "Europe",
+      "locationType": "AWS Edge Location",
+      "usagetype": "EU-Requests-Tier2-HTTPS",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTPS GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier2",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "YA5QZD7XG45UGHCH.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000012000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "United States",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.http-requests",
+    "sku": "NJD45NCV7D7JXRXJ",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "United States",
+      "locationType": "AWS Edge Location",
+      "usagetype": "US-Requests-Tier1",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTP GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier1",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "NJD45NCV7D7JXRXJ.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000007500"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Europe",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.http-requests",
+    "sku": "9MS5ZWGYNFR5NURG",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "Europe",
+      "locationType": "AWS Edge Location",
+      "usagetype": "EU-Requests-Tier1",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTP GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier1",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "9MS5ZWGYNFR5NURG.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000009000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Canada",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.https-requests",
+    "sku": "ZG984ETY8SNCPH2B",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "Canada",
+      "locationType": "AWS Edge Location",
+      "usagetype": "CA-Requests-Tier2-HTTPS",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTPS GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier2",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "ZG984ETY8SNCPH2B.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000010000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "India",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.http-requests",
+    "sku": "QW9DRRBUB3Y64FJZ",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "India",
+      "locationType": "AWS Edge Location",
+      "usagetype": "IN-Requests-Tier1",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTP GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier1",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "QW9DRRBUB3Y64FJZ.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000009000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Japan",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.http-requests",
+    "sku": "4ZKPCBHJ6DH3YZKY",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "Japan",
+      "locationType": "AWS Edge Location",
+      "usagetype": "JP-Requests-Tier1",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTP GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier1",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "4ZKPCBHJ6DH3YZKY.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000009000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Australia",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.http-requests",
+    "sku": "JYWBAKWR4AVKH8DT",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "Australia",
+      "locationType": "AWS Edge Location",
+      "usagetype": "AU-Requests-Tier1",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTP GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier1",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "JYWBAKWR4AVKH8DT.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000009000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Canada",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.http-requests",
+    "sku": "29K2E4HBJAYXK2EK",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "Canada",
+      "locationType": "AWS Edge Location",
+      "usagetype": "CA-Requests-Tier1",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTP GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier1",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "29K2E4HBJAYXK2EK.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000007500"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Middle East",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.https-requests",
+    "sku": "9BETCR5FAVJ6V76R",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "Middle East",
+      "locationType": "AWS Edge Location",
+      "usagetype": "ME-Requests-Tier2-HTTPS",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTPS GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier2",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "9BETCR5FAVJ6V76R.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000012000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "India",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.viewer-data-out",
+    "sku": "XVZYVSAH88373VKR",
+    "productFamily": "Data Transfer",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "transferType": "CloudFront Outbound",
+      "fromLocation": "India",
+      "fromLocationType": "AWS Edge Location",
+      "toLocation": "External",
+      "toLocationType": "Other",
+      "usagetype": "IN-DataTransfer-Out-Bytes",
+      "operation": "",
+      "fromRegionCode": "",
+      "servicename": "Amazon CloudFront",
+      "toRegionCode": ""
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "XVZYVSAH88373VKR.JRTCKXETXF.Q3Z75P77EN",
+        "beginRange": "0",
+        "endRange": "10240",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.1090000000"
+        }
+      },
+      {
+        "rateCode": "XVZYVSAH88373VKR.JRTCKXETXF.VF6T3GAUKQ",
+        "beginRange": "10240",
+        "endRange": "51200",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0850000000"
+        }
+      },
+      {
+        "rateCode": "XVZYVSAH88373VKR.JRTCKXETXF.N9EW5UVVPA",
+        "beginRange": "51200",
+        "endRange": "153600",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0820000000"
+        }
+      },
+      {
+        "rateCode": "XVZYVSAH88373VKR.JRTCKXETXF.AZ7GJS7NVF",
+        "beginRange": "153600",
+        "endRange": "512000",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0800000000"
+        }
+      },
+      {
+        "rateCode": "XVZYVSAH88373VKR.JRTCKXETXF.3B9CK5AZ6J",
+        "beginRange": "512000",
+        "endRange": "1048576",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0780000000"
+        }
+      },
+      {
+        "rateCode": "XVZYVSAH88373VKR.JRTCKXETXF.RBMR72YW69",
+        "beginRange": "1048576",
+        "endRange": "5242880",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0750000000"
+        }
+      },
+      {
+        "rateCode": "XVZYVSAH88373VKR.JRTCKXETXF.SW9U2ZKBYX",
+        "beginRange": "5242880",
+        "endRange": "Inf",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0720000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Middle East",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.viewer-data-out",
+    "sku": "KJKQCFWRY9KUWY4S",
+    "productFamily": "Data Transfer",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "transferType": "CloudFront Outbound",
+      "fromLocation": "Middle East",
+      "fromLocationType": "AWS Edge Location",
+      "toLocation": "External",
+      "toLocationType": "Other",
+      "usagetype": "ME-DataTransfer-Out-Bytes",
+      "operation": "",
+      "fromRegionCode": "",
+      "servicename": "Amazon CloudFront",
+      "toRegionCode": ""
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "KJKQCFWRY9KUWY4S.JRTCKXETXF.Q3Z75P77EN",
+        "beginRange": "0",
+        "endRange": "10240",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.1100000000"
+        }
+      },
+      {
+        "rateCode": "KJKQCFWRY9KUWY4S.JRTCKXETXF.VF6T3GAUKQ",
+        "beginRange": "10240",
+        "endRange": "51200",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.1050000000"
+        }
+      },
+      {
+        "rateCode": "KJKQCFWRY9KUWY4S.JRTCKXETXF.N9EW5UVVPA",
+        "beginRange": "51200",
+        "endRange": "153600",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0900000000"
+        }
+      },
+      {
+        "rateCode": "KJKQCFWRY9KUWY4S.JRTCKXETXF.AZ7GJS7NVF",
+        "beginRange": "153600",
+        "endRange": "512000",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0800000000"
+        }
+      },
+      {
+        "rateCode": "KJKQCFWRY9KUWY4S.JRTCKXETXF.3B9CK5AZ6J",
+        "beginRange": "512000",
+        "endRange": "1048576",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0600000000"
+        }
+      },
+      {
+        "rateCode": "KJKQCFWRY9KUWY4S.JRTCKXETXF.RBMR72YW69",
+        "beginRange": "1048576",
+        "endRange": "5242880",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0500000000"
+        }
+      },
+      {
+        "rateCode": "KJKQCFWRY9KUWY4S.JRTCKXETXF.SW9U2ZKBYX",
+        "beginRange": "5242880",
+        "endRange": "Inf",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0400000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "India",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.https-requests",
+    "sku": "GJTTXSYXV43ANXTQ",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "India",
+      "locationType": "AWS Edge Location",
+      "usagetype": "IN-Requests-Tier2-HTTPS",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTPS GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier2",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "GJTTXSYXV43ANXTQ.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000012000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Japan",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.viewer-data-out",
+    "sku": "CME9BRJSS2F5PBYE",
+    "productFamily": "Data Transfer",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "transferType": "CloudFront Outbound",
+      "fromLocation": "Japan",
+      "fromLocationType": "AWS Edge Location",
+      "toLocation": "External",
+      "toLocationType": "Other",
+      "usagetype": "JP-DataTransfer-Out-Bytes",
+      "operation": "",
+      "fromRegionCode": "",
+      "servicename": "Amazon CloudFront",
+      "toRegionCode": ""
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "CME9BRJSS2F5PBYE.JRTCKXETXF.Q3Z75P77EN",
+        "beginRange": "0",
+        "endRange": "10240",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.1140000000"
+        }
+      },
+      {
+        "rateCode": "CME9BRJSS2F5PBYE.JRTCKXETXF.VF6T3GAUKQ",
+        "beginRange": "10240",
+        "endRange": "51200",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0890000000"
+        }
+      },
+      {
+        "rateCode": "CME9BRJSS2F5PBYE.JRTCKXETXF.N9EW5UVVPA",
+        "beginRange": "51200",
+        "endRange": "153600",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0860000000"
+        }
+      },
+      {
+        "rateCode": "CME9BRJSS2F5PBYE.JRTCKXETXF.AZ7GJS7NVF",
+        "beginRange": "153600",
+        "endRange": "512000",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0840000000"
+        }
+      },
+      {
+        "rateCode": "CME9BRJSS2F5PBYE.JRTCKXETXF.3B9CK5AZ6J",
+        "beginRange": "512000",
+        "endRange": "1048576",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0800000000"
+        }
+      },
+      {
+        "rateCode": "CME9BRJSS2F5PBYE.JRTCKXETXF.RBMR72YW69",
+        "beginRange": "1048576",
+        "endRange": "5242880",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0700000000"
+        }
+      },
+      {
+        "rateCode": "CME9BRJSS2F5PBYE.JRTCKXETXF.SW9U2ZKBYX",
+        "beginRange": "5242880",
+        "endRange": "Inf",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0600000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Asia Pacific",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.viewer-data-out",
+    "sku": "A86N9S7CGUKZHH8P",
+    "productFamily": "Data Transfer",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "transferType": "CloudFront Outbound",
+      "fromLocation": "Asia Pacific",
+      "fromLocationType": "AWS Edge Location",
+      "toLocation": "External",
+      "toLocationType": "Other",
+      "usagetype": "AP-DataTransfer-Out-Bytes",
+      "operation": "",
+      "fromRegionCode": "",
+      "servicename": "Amazon CloudFront",
+      "toRegionCode": ""
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "A86N9S7CGUKZHH8P.JRTCKXETXF.Q3Z75P77EN",
+        "beginRange": "0",
+        "endRange": "10240",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.1200000000"
+        }
+      },
+      {
+        "rateCode": "A86N9S7CGUKZHH8P.JRTCKXETXF.VF6T3GAUKQ",
+        "beginRange": "10240",
+        "endRange": "51200",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.1000000000"
+        }
+      },
+      {
+        "rateCode": "A86N9S7CGUKZHH8P.JRTCKXETXF.N9EW5UVVPA",
+        "beginRange": "51200",
+        "endRange": "153600",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0950000000"
+        }
+      },
+      {
+        "rateCode": "A86N9S7CGUKZHH8P.JRTCKXETXF.AZ7GJS7NVF",
+        "beginRange": "153600",
+        "endRange": "512000",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0900000000"
+        }
+      },
+      {
+        "rateCode": "A86N9S7CGUKZHH8P.JRTCKXETXF.3B9CK5AZ6J",
+        "beginRange": "512000",
+        "endRange": "1048576",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0800000000"
+        }
+      },
+      {
+        "rateCode": "A86N9S7CGUKZHH8P.JRTCKXETXF.RBMR72YW69",
+        "beginRange": "1048576",
+        "endRange": "5242880",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0700000000"
+        }
+      },
+      {
+        "rateCode": "A86N9S7CGUKZHH8P.JRTCKXETXF.SW9U2ZKBYX",
+        "beginRange": "5242880",
+        "endRange": "Inf",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0600000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Japan",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.https-requests",
+    "sku": "EJZT492VM8J2VQTQ",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "Japan",
+      "locationType": "AWS Edge Location",
+      "usagetype": "JP-Requests-Tier2-HTTPS",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTPS GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier2",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "EJZT492VM8J2VQTQ.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000012000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Canada",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.viewer-data-out",
+    "sku": "YNZW9TGPQWEQM4JS",
+    "productFamily": "Data Transfer",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "transferType": "CloudFront Outbound",
+      "fromLocation": "Canada",
+      "fromLocationType": "AWS Edge Location",
+      "toLocation": "External",
+      "toLocationType": "Other",
+      "usagetype": "CA-DataTransfer-Out-Bytes",
+      "operation": "",
+      "fromRegionCode": "",
+      "servicename": "Amazon CloudFront",
+      "toRegionCode": ""
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "YNZW9TGPQWEQM4JS.JRTCKXETXF.Q3Z75P77EN",
+        "beginRange": "0",
+        "endRange": "10240",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0850000000"
+        }
+      },
+      {
+        "rateCode": "YNZW9TGPQWEQM4JS.JRTCKXETXF.VF6T3GAUKQ",
+        "beginRange": "10240",
+        "endRange": "51200",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0800000000"
+        }
+      },
+      {
+        "rateCode": "YNZW9TGPQWEQM4JS.JRTCKXETXF.N9EW5UVVPA",
+        "beginRange": "51200",
+        "endRange": "153600",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0600000000"
+        }
+      },
+      {
+        "rateCode": "YNZW9TGPQWEQM4JS.JRTCKXETXF.AZ7GJS7NVF",
+        "beginRange": "153600",
+        "endRange": "512000",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0400000000"
+        }
+      },
+      {
+        "rateCode": "YNZW9TGPQWEQM4JS.JRTCKXETXF.3B9CK5AZ6J",
+        "beginRange": "512000",
+        "endRange": "1048576",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0300000000"
+        }
+      },
+      {
+        "rateCode": "YNZW9TGPQWEQM4JS.JRTCKXETXF.RBMR72YW69",
+        "beginRange": "1048576",
+        "endRange": "5242880",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0250000000"
+        }
+      },
+      {
+        "rateCode": "YNZW9TGPQWEQM4JS.JRTCKXETXF.SW9U2ZKBYX",
+        "beginRange": "5242880",
+        "endRange": "Inf",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0200000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "global",
+    "geography": "Australia",
+    "serviceCode": "AmazonCloudFront",
+    "meter": "cloudfront.https-requests",
+    "sku": "XXEA4SCG9TSQCDF2",
+    "productFamily": "Request",
+    "attributes": {
+      "servicecode": "AmazonCloudFront",
+      "location": "Australia",
+      "locationType": "AWS Edge Location",
+      "usagetype": "AU-Requests-Tier2-HTTPS",
+      "operation": "",
+      "regionCode": "",
+      "requestDescription": "HTTPS GET and HEAD requests",
+      "requestType": "CloudFront-Request-Tier2",
+      "servicename": "Amazon CloudFront"
+    },
+    "offerVersion": "20261218175304",
+    "publicationDate": "2026-12-18T17:53:04Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "XXEA4SCG9TSQCDF2.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000012500"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
+    "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  }
+]

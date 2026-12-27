@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import type { Template } from '@archpilot/model';
 import type { Draft as StudioDraft } from '../studio/types';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
@@ -15,6 +16,8 @@ type Draft = { revision: number; snapshot: unknown };
 export default function Projects() {
   const [session, setSession] = useState<Session>();
   const [token, setToken] = useState('');
+  const [templates, setTemplates] = useState<Template[]>([]);
+  const [template, setTemplate] = useState('');
   const [items, setItems] = useState<Project[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -58,6 +61,7 @@ export default function Projects() {
   async function connect(accessToken: string) {
     await request('/me', accessToken);
     await refresh(accessToken, '');
+    setTemplates((await request('/templates', accessToken)).items);
     setToken(accessToken);
   }
 
@@ -108,6 +112,8 @@ export default function Projects() {
     event.preventDefault();
     const form = event.currentTarget;
     const body = Object.fromEntries(new FormData(form));
+    if (template) { body.templateId = template; body.templateVersion = templates.find(item => item.id === template)?.version ?? ''; }
+    else delete body.templateId;
     run(async () => {
       const value = await request('/projects', token, 'POST', body);
       form.reset();
@@ -161,6 +167,14 @@ export default function Projects() {
           <label>AWS Region<select name="region" defaultValue="ap-southeast-1">
             <option value="ap-southeast-1">Singapore</option><option value="us-east-1">N. Virginia</option>
           </select></label>
+          <label>Kiến trúc mẫu<select value={template} onChange={event => setTemplate(event.target.value)}>
+            <option value="">Project trống</option>
+            {templates.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select></label>
+          {templates.filter(item => item.id === template).map(item => <div key={item.id} className="template-preview">
+            <strong>{item.flow}</strong><p>Catalog {item.snapshot.catalogVersion} · v{item.version}</p>
+            <ul>{item.assumptions.map(value => <li key={value}>{value}</li>)}</ul>
+          </div>)}
           <button disabled={busy}>Tạo project</button>
         </form>
         <form className="row search" onSubmit={event => { event.preventDefault(); run(() => refresh()); }}>

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { digest } from '../packages/model/index.mjs';
 import { setTimeout } from 'node:timers/promises';
 import test from 'node:test';
 import { pool } from './database.mjs';
@@ -50,6 +53,57 @@ test('HTTP project ownership, validation, CAS, idempotency, scoped versions and 
   assert.ok((await api('/catalog/relationships', 200)).relations.invokes.some(pair => pair[1] === 'AWS::Lambda::Function'));
   await api('/catalog/services?version=unknown', 404);
   await api('/catalog/services?region=eu-west-1', 400);
+  const publishedCatalog = await api('/catalog/services', 200);
+  assert.match(publishedCatalog.version, /^example-v1@[a-f0-9]{64}$/);
+  const options = await api('/catalog/options?region=us-east-1&version=' + encodeURIComponent(publishedCatalog.version), 200);
+  assert.ok(options.options.some(item => item.field === 'InstanceType' && item.values.includes('t3.micro')));
+  assert.ok(options.options.some(item => item.field === 'DBInstanceClass' && item.values.includes('db.t4g.micro')));
+  assert.ok(options.options.some(item => item.field === 'ViewerGeography' && item.values.includes('Asia Pacific')));
+  assert.ok(options.options.every(item => item.region === 'us-east-1' || item.region === 'global'));
+  assert.deepEqual(await api('/catalog/services?version=' + encodeURIComponent(publishedCatalog.version), 200), publishedCatalog);
+  const originalPointers = (await pool.query('SELECT kind,release_id FROM data_release_pointers ORDER BY kind')).rows;
+  const candidateDir = await mkdtemp(join(tmpdir(), 'archpilot-invalid-release-'));
+  try {
+    const filename = join(candidateDir, 'candidate.json');
+    await writeFile(filename, JSON.stringify({prices:[],catalog:[],options:[]}));
+    const invalid = spawnSync(process.execPath, ['scripts/publish-data.mjs', filename], {env:process.env, encoding:'utf8'});
+    assert.notEqual(invalid.status,0);
+    assert.deepEqual((await pool.query('SELECT kind,release_id FROM data_release_pointers ORDER BY kind')).rows, originalPointers);
+  } finally {
+    await rm(candidateDir,{recursive:true,force:true});
+  }
+  const library = await api('/templates', 200);
+  assert.equal(library.items.length, 3);
+  const copied = await api('/projects', 201, { method: 'POST', body: { name:'Template copy', region:'us-east-1', templateId:'T-03', templateVersion:'1' } });
+  assert.equal(copied.templateVersion, '1');
+  const copiedDraft = await api('/projects/' + copied.id + '/draft', 200);
+  assert.equal(copiedDraft.snapshot.region, 'us-east-1');
+  assert.equal(copiedDraft.snapshot.catalogVersion, publishedCatalog.version);
+  assert.ok(copiedDraft.snapshot.groups.length);
+  const foundation = await api('/projects/' + copied.id + '/estimate-foundation', 200);
+  assert.equal(foundation.status, 'partial');
+  const pinned = await api('/projects/' + copied.id + '/estimate-foundation?pricingSnapshotId=' + foundation.pricingSnapshotId, 200);
+  assert.equal(pinned.knownMonthlySubtotal, foundation.knownMonthlySubtotal);
+  assert.deepEqual(pinned.pricingGroups, foundation.pricingGroups);
+  await api('/projects/' + copied.id + '/estimate-foundation?pricingSnapshotId=unknown', 404);
+  await api('/catalog/services?version=example-v1@unknown', 404);
+
+  assert.ok(Number(foundation.knownMonthlySubtotal) > 0);
+  assert.ok((await api('/catalog/sources', 200)).evidence.length === 32);
+  // Publish a differently ordered copy of the same captured prices. The old snapshot must remain readable.
+  const activePrice = (await pool.query("SELECT payload FROM data_releases WHERE kind='pricing' AND id=$1",[foundation.pricingSnapshotId])).rows[0].payload;
+  const reordered = [...activePrice].reverse();
+  const newId = digest(reordered);
+  try {
+    await pool.query("INSERT INTO data_releases(kind,id,payload) VALUES ('pricing',$1,$2) ON CONFLICT DO NOTHING",[newId,JSON.stringify(reordered)]);
+    await pool.query("UPDATE data_release_pointers SET release_id=$1 WHERE kind='pricing'",[newId]);
+    const latest = await api('/projects/' + copied.id + '/estimate-foundation',200);
+    assert.equal(latest.pricingSnapshotId,newId);
+    assert.equal((await api('/projects/' + copied.id + '/estimate-foundation?pricingSnapshotId=' + foundation.pricingSnapshotId,200)).pricingSnapshotId,foundation.pricingSnapshotId);
+  } finally {
+    await pool.query("UPDATE data_release_pointers SET release_id=$1 WHERE kind='pricing'",[foundation.pricingSnapshotId]);
+  }
+  await api('/projects/' + copied.id, 204, { method: 'DELETE' });
   await api('/projects', 401, { actor: '' });
   const name = 'Sprint 2 integration ' + randomUUID();
   const project = await api('/projects', 201, { method: 'POST', body: { name, region: 'us-east-1' } });

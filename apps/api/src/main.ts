@@ -10,7 +10,8 @@ import { Pool } from 'pg';
 import { identity } from './auth.js';
 import { loadConfig } from './config.js';
 import { ProjectService } from './projects.js';
-import { serviceCatalog } from '@archpilot/model';
+import { listTemplates, estimateFoundation, validateGraph, lookupPrice, regions, type Region, type Snapshot } from '@archpilot/model';
+import { catalogFor, catalogEvidence, pricingFor } from './data-releases.js';
 
 const config = loadConfig();
 const pool = new Pool({ connectionString: config.databaseUrl, max: 10, connectionTimeoutMillis: 3000 });
@@ -66,6 +67,26 @@ class ProjectController {
   @Get('me')
   async me(@Headers('authorization') auth: string) {
     return { id: await act(auth) };
+  }
+
+  @Get('templates')
+  async templates(@Headers('authorization') auth: string) {
+    await act(auth);
+    return { items: listTemplates() };
+  }
+
+  @Get('projects/:id/estimate-foundation')
+  async estimate(@Headers('authorization') auth: string, @Param('id', ParseUUIDPipe) id: string, @Query('pricingSnapshotId') pricingSnapshotId?: string) {
+    const draft = await projects.draft(await act(auth), id);
+    const catalog = await catalogFor(pool, draft.snapshot.catalogVersion);
+    if (!validateGraph(draft.snapshot, catalog).valid) throw new BadRequestException('Invalid architecture');
+    const pricing = await pricingFor(pool, pricingSnapshotId);
+    const oldestPublication = Math.min(...pricing.prices.map(price => Date.parse(price.publicationDate)));
+    return { revision: draft.revision, catalogVersion: catalog.version, pricingSnapshotId: pricing.id,
+      pricingPublishedAt: pricing.publishedAt, pricingSource: pricing.source,
+      pricingPublicationOldest: new Date(oldestPublication).toISOString(),
+      pricingFreshness: Date.now() - oldestPublication > 48 * 3600_000 ? 'publication-older-than-48h' : 'recent-publication',
+      ...estimateFoundation(draft.snapshot as Snapshot, pricing.prices) };
   }
 
   @Get('projects')
@@ -135,23 +156,47 @@ class CatalogController {
   @Get('services')
   async list(@Headers('authorization') auth: string, @Query('version') version?: string, @Query('region') region?: string) {
     await act(auth);
-    if (version && version !== serviceCatalog.version) throw new NotFoundException('Catalog version not found.');
-    if (region && !serviceCatalog.regions.some(item => item === region)) throw new BadRequestException('Unsupported Region.');
-    return serviceCatalog;
+    const catalog = await catalogFor(pool, version);
+    if (region && !catalog.regions.some(item => item === region)) throw new BadRequestException('Unsupported Region.');
+    return catalog;
+  }
+
+  @Get('sources')
+  async sources(@Headers('authorization') auth: string, @Query('version') version?: string) {
+    await act(auth);
+    return catalogEvidence(pool, version);
+  }
+
+  @Get('options')
+  async options(@Headers('authorization') auth: string, @Query('version') version?: string, @Query('region') region?: string) {
+    const catalog = await this.list(auth, version, region);
+    return { version: catalog.version, options: (catalog.options ?? []).filter(item => !region || item.region === region || item.region === 'global') };
+  }
+
+  @Get('pricing')
+  async pricing(@Headers('authorization') auth: string, @Query('region') region: string, @Query('meter') meter: string,
+    @Query('pricingSnapshotId') id?: string, @Query('geography') geography?: string,
+    @Query('instanceType') instanceType?: string, @Query('currency') currency?: string, @Query('term') term?: string) {
+    await act(auth);
+    if (!regions.includes(region as Region) || !meter) throw new BadRequestException('Supported Region and meter are required.');
+    const pricing = await pricingFor(pool,id);
+    const result = lookupPrice(pricing.prices,region as Region,meter,{ViewerGeography:geography,
+      InstanceType:instanceType,OperatingSystem:'Linux',VolumeType:'gp3',StorageClass:'STANDARD',Architectures:['x86_64']},{currency,term});
+    return { pricingSnapshotId:pricing.id, ...result };
   }
 
   @Get('resources/:type')
   async resource(@Headers('authorization') auth: string, @Param('type') type: string, @Query('version') version?: string) {
-    await this.list(auth, version);
-    const resource = serviceCatalog.resources.find(item => item.type === type);
+    const catalog = await this.list(auth, version);
+    const resource = catalog.resources.find(item => item.type === type);
     if (!resource) throw new NotFoundException('Resource type not found.');
-    return { version: serviceCatalog.version, resource };
+    return { version: catalog.version, resource };
   }
 
   @Get('relationships')
   async relationships(@Headers('authorization') auth: string, @Query('version') version?: string) {
-    await this.list(auth, version);
-    return { version: serviceCatalog.version, relations: serviceCatalog.relations };
+    const catalog = await this.list(auth, version);
+    return { version: catalog.version, relations: catalog.relations };
   }
 }
 

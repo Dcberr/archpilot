@@ -21,6 +21,7 @@ jobs:
       - run: pnpm test
       - run: docker compose up -d --wait --wait-timeout 90 db
       - run: pnpm db:migrate
+      - run: pnpm data:publish
       - run: pnpm test:integration
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium

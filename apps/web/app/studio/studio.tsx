@@ -9,6 +9,7 @@ import '@xyflow/react/dist/style.css';
 import './studio.css';
 import { studioApi } from './api';
 import { addEntity, compatibleParent, entities, getEntity, groupType, id, parentOf, placeIn, relationOptions, removeEntity, updateEntity, world } from './graph';
+import { WorkloadPanel } from './workload';
 import { ConfigInspector } from './inspector';
 import { useDraft } from './use-draft';
 import type { CatalogResource, Draft, Entity, Graph, Link, Point, ServiceCatalog, Version } from './types';
@@ -75,7 +76,8 @@ export default function Studio(props: StudioProps) {
   return <ReactFlowProvider><Editor {...props} catalog={catalog} /></ReactFlowProvider>;
 }
 
-function Editor({ project, initial, versions, token, onBack, catalog }: StudioProps & { catalog: ServiceCatalog }) {
+function Editor({ project, initial, versions, token, onBack, catalog: initialCatalog }: StudioProps & { catalog: ServiceCatalog }) {
+  const [catalog, setCatalog] = useState(initialCatalog);
   const runtime = useDraft(project.id, token, initial);
   const { graph, commit, locked } = runtime;
   const flow = useReactFlow<Tile>();
@@ -85,6 +87,7 @@ function Editor({ project, initial, versions, token, onBack, catalog }: StudioPr
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
   const [detail, setDetail] = useState<CatalogResource>();
+  const [estimate, setEstimate] = useState<{ revision: number; pricingSnapshotId: string; knownMonthlySubtotal: string; status: string; items: { resourceId: string; meter: string; subtotal: string; sku: string }[]; missing: { resourceId: string; meter: string; reason: string }[] }>();
   const [history, setHistory] = useState(versions);
   const [error, setError] = useState('');
   const [linkSource, setLinkSource] = useState('');
@@ -93,6 +96,15 @@ function Editor({ project, initial, versions, token, onBack, catalog }: StudioPr
   const [layoutBusy, setLayoutBusy] = useState(false);
   const active = getEntity(graph, selected);
   const activeLink = graph.edges.find(link => link.id === selected);
+  useEffect(() => {
+    if (graph.catalogVersion === catalog.version) return;
+    let active = true;
+    const query = new URLSearchParams({version:graph.catalogVersion,region:graph.region});
+    void studioApi<ServiceCatalog>('/catalog/services?' + query,token)
+      .then(value => { if (active) setCatalog(value); })
+      .catch(error => { if (active) setError(String(error)); });
+    return () => { active = false; };
+  }, [graph.catalogVersion,graph.region,catalog.version,token]);
   const definition = catalog.resources.find(item => item.type === (active?.resourceType ?? (active?.kind === 'az' ? 'logical:az' : '')));
   const compatibleLinks = relationOptions(catalog, getEntity(graph, linkSource), getEntity(graph, linkTarget));
   const all = entities(graph);
@@ -315,7 +327,7 @@ function Editor({ project, initial, versions, token, onBack, catalog }: StudioPr
       <aside className="studio-panel studio-inspector" aria-label="Inspector">
         <h2>Inspector</h2>
         {active && <fieldset disabled={locked}>
-          <ConfigInspector entity={active} resource={definition} onChange={next => commit(updateEntity(graph, next))} />
+          <ConfigInspector entity={active} resource={definition} options={catalog.options?.filter(item => item.resourceType === active.resourceType && (item.region === graph.region || item.region === 'global'))} onChange={next => commit(updateEntity(graph, next))} />
           {definition && (definition.placement !== 'none' || active.kind === 'az' || active.kind === 'subnet') && <label>Nhóm triển khai
             <select aria-label="Nhóm triển khai" value={parentOf(active) ?? ''} onChange={event => reparent(event.target.value)}>
               {!groupType(active) && <option value="">Canvas gốc</option>}
@@ -368,6 +380,19 @@ function Editor({ project, initial, versions, token, onBack, catalog }: StudioPr
             <button disabled={!compatibleLinks.length} onClick={() => connect(linkSource, linkTarget,
               compatibleLinks.includes(linkType) ? linkType : compatibleLinks[0])}>Thêm kết nối</button>
           </fieldset>
+        </details>
+        <WorkloadPanel graph={graph} active={active?.kind === 'resource' ? active : undefined} resource={definition} commit={commit} />
+        <details><summary>Chi phí EC2 / EBS</summary>
+          <button disabled={runtime.dirty || runtime.locked} onClick={() => {
+            void studioApi<NonNullable<typeof estimate>>('/projects/' + project.id + '/estimate-foundation', token)
+              .then(setEstimate).catch(reason => setError(String(reason)));
+          }}>Ước tính nền tảng</button>
+          {estimate && <div>
+            <p>{estimate.status} · USD {estimate.knownMonthlySubtotal}{runtime.dirty || runtime.revision !== estimate.revision ? ' · dữ liệu cũ' : ''}</p>
+            <small>Snapshot giá {estimate.pricingSnapshotId.slice(0, 12)}</small>
+            <ul>{estimate.items.map(item => <li key={item.resourceId + item.meter}>{item.meter}: USD {item.subtotal} · {item.sku}</li>)}</ul>
+            <ul>{estimate.missing.map((item,index) => <li key={index}>{item.meter}: {item.reason}</li>)}</ul>
+          </div>}
         </details>
         <details open={runtime.status === 'invalid' ? true : undefined}><summary>Validation ({runtime.issues.length}){runtime.dirty ? ' · đang chỉnh' : ''}</summary>
           <ul className="studio-issues">{runtime.issues.map((issue, index) => <li key={index}>

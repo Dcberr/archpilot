@@ -63,7 +63,7 @@ export const definitions = new Map([
     StorageClass: oneOf('STANDARD'), PublicAccessBlock: publicAccessBlock,
     PolicyExposure: oneOf('public', 'private', 'unknown'), OriginAccessMode: oneOf('privateOAC', 'public', 'unknown'),
   }, { storage, getRequests: requests, putRequests: requests }, ['StorageClass'], ['storage', 'getRequests', 'putRequests'])],
-  [cloudFront, definition({ ViewerGeography: pattern(/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/), CachePolicyIntent: string },
+  [cloudFront, definition({ ViewerGeography: string, CachePolicyIntent: string },
     { dataOut: transfer, httpRequests: requests, httpsRequests: requests }, ['ViewerGeography'], ['dataOut', 'httpRequests', 'httpsRequests'])],
   [api, definition({ ProtocolType: oneOf('HTTP') }, {
     requests, billableRequestUnits: units, averagePayload: 'KB/request', dataOut: transfer,
@@ -92,7 +92,7 @@ const regionDependent = new Map([
   [cloudFront, 'ViewerGeography'],
 ]);
 
-export function validateConfig(entity, entityPath, issue) {
+export function validateConfig(entity, entityPath, issue, catalogOptions = [], region) {
   const definition = definitions.get(entity.resourceType);
   if (!definition) return;
   const { config } = entity;
@@ -110,7 +110,9 @@ export function validateConfig(entity, entityPath, issue) {
   }
   const option = regionDependent.get(entity.resourceType);
   if (option && definition.config[option](config[option]) &&
-      !(entity.resourceType === instance && config[option] === 't3.micro')) {
+      !(entity.resourceType === instance && config[option] === 't3.micro') &&
+      !catalogOptions.some(item => item.resourceType === entity.resourceType && item.field === option &&
+        (item.region === region || item.region === 'global') && item.values.includes(config[option]))) {
     issue('CATALOG_OPTION_UNVERIFIED', path + '/' + option, entity.id, 'warning', ['cost']);
   }
   if (entity.resourceType === volume) {

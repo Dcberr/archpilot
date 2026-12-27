@@ -1,0 +1,140 @@
+{
+  "schemaVersion": "1.0",
+  "catalogVersion": "example-v1",
+  "region": "ap-southeast-1",
+  "nodes": [
+    {
+      "id": "user",
+      "kind": "external",
+      "externalType": "user",
+      "label": "Web client"
+    },
+    {
+      "id": "api",
+      "kind": "resource",
+      "label": "HTTP API",
+      "resourceType": "AWS::ApiGatewayV2::Api",
+      "region": "ap-southeast-1",
+      "config": {
+        "ProtocolType": "HTTP"
+      }
+    },
+    {
+      "id": "handler",
+      "kind": "resource",
+      "label": "Request handler",
+      "resourceType": "AWS::Lambda::Function",
+      "region": "ap-southeast-1",
+      "config": {
+        "MemorySize": 512,
+        "Architectures": [
+          "x86_64"
+        ]
+      },
+      "usageOverrides": {
+        "invocations": {
+          "value": "1000000",
+          "unit": "count/month",
+          "provenance": "sample"
+        },
+        "averageDuration": {
+          "value": "100",
+          "unit": "ms",
+          "provenance": "sample"
+        }
+      }
+    },
+    {
+      "id": "table",
+      "kind": "resource",
+      "label": "Orders",
+      "resourceType": "AWS::DynamoDB::Table",
+      "region": "ap-southeast-1",
+      "config": {
+        "BillingMode": "PAY_PER_REQUEST"
+      },
+      "usageOverrides": {
+        "readUnits": {
+          "value": "1000000",
+          "unit": "request-unit/month",
+          "provenance": "sample"
+        },
+        "writeUnits": {
+          "value": "500000",
+          "unit": "request-unit/month",
+          "provenance": "sample"
+        },
+        "storage": {
+          "value": "10",
+          "unit": "GB-month",
+          "provenance": "sample"
+        }
+      }
+    }
+  ],
+  "groups": [],
+  "edges": [
+    {
+      "id": "client-api",
+      "sourceId": "user",
+      "targetId": "api",
+      "type": "invokes",
+      "direction": "forward",
+      "protocol": "HTTPS"
+    },
+    {
+      "id": "api-handler",
+      "sourceId": "api",
+      "targetId": "handler",
+      "type": "invokes",
+      "direction": "forward",
+      "protocol": "AWS_PROXY"
+    },
+    {
+      "id": "handler-table",
+      "sourceId": "handler",
+      "targetId": "table",
+      "type": "writes",
+      "direction": "forward",
+      "protocol": "HTTPS"
+    }
+  ],
+  "workload": {
+    "monthlyApplicationRequests": {
+      "value": "1000000",
+      "unit": "count/month",
+      "provenance": "sample"
+    },
+    "operatingHours": {
+      "value": "730",
+      "unit": "hour/month",
+      "provenance": "sample"
+    }
+  },
+  "constraints": {
+    "monthlyBudget": {
+      "value": "100",
+      "unit": "USD/month",
+      "provenance": "sample"
+    },
+    "availabilityRequirement": "unknown"
+  },
+  "layout": {
+    "user": {
+      "x": 0,
+      "y": 100
+    },
+    "api": {
+      "x": 220,
+      "y": 100
+    },
+    "handler": {
+      "x": 440,
+      "y": 100
+    },
+    "table": {
+      "x": 660,
+      "y": 100
+    }
+  }
+}

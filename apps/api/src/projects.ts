@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
-import { blankSnapshot, digest, regions, snapshotHashes, validateGraph, type Region, type Snapshot } from '@archpilot/model';
+import { blankSnapshot, digest, regions, snapshotHashes, templateCopy, validateGraph, type Region, type Snapshot } from '@archpilot/model';
+import { catalogFor } from './data-releases.js';
 import type { Pool, PoolClient } from 'pg';
 
 export function text(value: unknown, field: string, max = 120) {
@@ -16,8 +17,10 @@ function revision(value: unknown) {
   return value;
 }
 
-function validatedSnapshot(input: unknown, region: Region): Snapshot {
-  const validation = validateGraph(input);
+async function validatedSnapshot(db: PoolClient, input: unknown, region: Region): Promise<Snapshot> {
+  const candidate = input as Snapshot | undefined;
+  const catalog = typeof candidate?.catalogVersion === 'string' ? await catalogFor(db, candidate.catalogVersion) : undefined;
+  const validation = validateGraph(input, catalog);
   if (!validation.valid) throw new UnprocessableEntityException({
     code: 'GRAPH_INVALID', message: 'Architecture has validation errors.', details: validation,
   });
@@ -28,8 +31,8 @@ function validatedSnapshot(input: unknown, region: Region): Snapshot {
   return snapshot;
 }
 
-type Project = { id: string; name: string; region: Region; updatedAt: Date };
-const columns = 'id, name, region, updated_at AS "updatedAt"';
+type Project = { id: string; name: string; region: Region; updatedAt: Date; templateId: string | null; templateVersion: string | null };
+const columns = 'id, name, region, updated_at AS "updatedAt", template_id AS "templateId", template_version AS "templateVersion"';
 const draftColumns = 'd.revision, s.id AS "snapshotId", s.payload AS snapshot, s.content_hash AS "contentHash", s.semantic_hash AS "semanticHash", s.workload_hash AS "workloadHash"';
 
 export class ProjectService {
@@ -74,12 +77,17 @@ export class ProjectService {
     const name = text(input.name, 'name');
     const region = input.region as Region;
     if (!regions.includes(region)) throw new BadRequestException('Unsupported Region.');
+    const template = input.templateId === undefined && input.templateVersion === undefined ? blankSnapshot(region)
+      : templateCopy(input.templateId, input.templateVersion, region);
+    if (!template) throw new BadRequestException('Unknown template or version.');
     return this.transact(async db => {
+      template.catalogVersion = (await catalogFor(db)).version;
+      await validatedSnapshot(db, template, region);
       const { rows } = await db.query<Project>(
-        'INSERT INTO projects (owner_id, name, region) VALUES ($1,$2,$3) RETURNING ' + columns, [owner, name, region],
+        'INSERT INTO projects (owner_id, name, region,template_id,template_version) VALUES ($1,$2,$3,$4,$5) RETURNING ' + columns, [owner, name, region, input.templateId ?? null, input.templateVersion ?? null],
       );
       const project = rows[0];
-      const snapshot = await this.persist(db, project.id, blankSnapshot(region));
+      const snapshot = await this.persist(db, project.id, template);
       await db.query('INSERT INTO drafts (project_id, snapshot_id) VALUES ($1,$2)', [project.id, snapshot]);
       return project;
     });
@@ -135,7 +143,7 @@ export class ProjectService {
     const { rows } = await db.query(
       'SELECT ' + draftColumns + ' FROM drafts d JOIN snapshots s ON s.project_id=d.project_id AND s.id=d.snapshot_id WHERE d.project_id=$1', [id],
     );
-    return { ...rows[0], validation: validateGraph(rows[0].snapshot) };
+    return { ...rows[0], validation: validateGraph(rows[0].snapshot, await catalogFor(db, rows[0].snapshot.catalogVersion)) };
   }
 
   draft(owner: string, id: string) {
@@ -190,7 +198,7 @@ export class ProjectService {
     const expected = revision(input.expectedRevision);
     return this.mutate(owner, id, key, ['draft', input], async (db, project) => {
       await this.checkRevision(db, id, expected);
-      const snapshot = validatedSnapshot(input.snapshot, project.region);
+      const snapshot = await validatedSnapshot(db, input.snapshot, project.region);
       return this.advance(db, id, await this.persist(db, id, snapshot), expected);
     });
   }
@@ -239,7 +247,7 @@ export class ProjectService {
     return this.mutate(owner, id, key, ['restore', version, input], async (db, project) => {
       await this.checkRevision(db, id, expected);
       const saved = await this.readVersion(db, id, version);
-      validatedSnapshot(saved.snapshot, project.region);
+      await validatedSnapshot(db, saved.snapshot, project.region);
       return this.advance(db, id, saved.snapshotId, expected);
     });
   }

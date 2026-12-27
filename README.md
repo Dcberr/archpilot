@@ -10,6 +10,7 @@ Yêu cầu Node.js 24, pnpm 10.20.0 và Docker Compose. Nếu dùng Colima, ch�
 pnpm install --frozen-lockfile
 docker compose up -d --wait db
 pnpm db:migrate
+pnpm data:publish
 pnpm db:seed
 pnpm dev:fast
 ```

@@ -51,7 +51,7 @@ export function snapshotHashes(snapshot) {
     workloadHash: digest(normalizeQuantities(snapshot.workload)) };
 }
 
-export function validateGraph(snapshot) {
+export function validateGraph(snapshot, resolvedCatalog = serviceCatalog) {
   if (!structural(snapshot)) {
     return { valid: false, issues: structural.errors.map(error => ({
       code: 'SCHEMA_INVALID', path: error.instancePath, severity: 'error', message: error.message,
@@ -69,7 +69,7 @@ export function validateGraph(snapshot) {
     if (ids.has(entity.id)) issue('DUPLICATE_ID', path + '/id', entity.id);
     ids.add(entity.id);
   }
-  if (snapshot.catalogVersion !== catalogVersion) issue('CATALOG_VERSION_UNKNOWN', '/catalogVersion');
+  if (snapshot.catalogVersion !== resolvedCatalog.version) issue('CATALOG_VERSION_UNKNOWN', '/catalogVersion');
   const zones = new Map();
   const graphZones = new Set();
   const subnetsByVpc = new Map();
@@ -90,7 +90,7 @@ export function validateGraph(snapshot) {
       if (graphZones.size > 2) issue('AZ_LIMIT_EXCEEDED', path + '/zoneKey', group.id);
     }
     if (group.kind === 'vpc' || group.kind === 'subnet') {
-      validateConfig(group, path, issue);
+      validateConfig(group, path, issue, resolvedCatalog.options, snapshot.region);
       const value = group.config.CidrBlock;
       const range = cidrRange(value);
       if (typeof value === 'string' && !range) issue(group.kind === 'subnet' ? 'SUBNET_CIDR_INVALID' : 'CONFIG_TYPE_OR_RANGE', path + '/config/CidrBlock', group.id);
@@ -119,7 +119,7 @@ export function validateGraph(snapshot) {
       issue('RESOURCE_TYPE_UNKNOWN', path + '/resourceType', node.id);
       return;
     }
-    validateConfig(node, path, issue);
+    validateConfig(node, path, issue, resolvedCatalog.options, snapshot.region);
     const global = node.resourceType === cloudFront;
     if (node.region !== (global ? null : snapshot.region)) issue('RESOURCE_SCOPE_MISMATCH', path + '/region', node.id);
     const placement = node.placement ?? {};
@@ -233,3 +233,7 @@ export function validateGraph(snapshot) {
     agent: valid ? 'partial' : 'unavailable',
   } };
 }
+
+export { listTemplates, templateCopy } from './templates.mjs';
+export { seedPrices, validatePriceRows, lookupPrice, estimateFoundation, tierCharge } from './pricing.mjs';
+export { seedCatalog, validateCandidate } from './releases.mjs';
