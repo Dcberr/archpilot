@@ -1,0 +1,53 @@
+.studio { --studio-line: #2e405c; --studio-muted: #a4b7d3; max-width: none; min-height: 100dvh; padding: 0; background: #111a2b; }
+.studio-top { margin: 0; padding: 14px 20px; gap: 12px; border-bottom: 1px solid var(--studio-line); background: #142035; }
+.studio-top > div { display: flex; gap: 12px; align-items: center; }
+.studio-top h1 { margin: 0; font-size: 18px; line-height: 1.25; }
+.studio-top span, .studio-panel small { color: var(--studio-muted); font-size: 12px; }
+.studio-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.studio-status { min-width: 64px; text-align: right; }
+.studio-grid { display: grid; grid-template-columns: 248px minmax(0, 1fr) 300px; height: max(640px, calc(100dvh - 72px)); }
+.studio-panel { padding: 16px; min-width: 0; overflow: auto; background: #162236; border-inline: 1px solid var(--studio-line); }
+.studio-panel h2 { font-size: 16px; margin: 0 0 13px; }
+.studio-panel h3 { font-size: 14px; margin: 0; }
+.studio-panel input:not([type=checkbox]), .studio-panel textarea, .studio-panel select { width: 100%; box-sizing: border-box; }
+.studio-panel > input, .studio-panel > select { margin-bottom: 8px; }
+.studio-panel textarea { min-height: 68px; }
+.studio-palette { display: grid; gap: 5px; }
+.studio-palette-item { display: grid; grid-template-columns: minmax(0, 1fr) 30px; gap: 3px; }
+.studio-palette-item button { display: flex; align-items: center; gap: 7px; text-align: left; font-size: 12px; padding: 5px; background: #1b2b45; }
+.studio-palette-item button:last-child { justify-content: center; }
+.studio-icon { display: inline-grid; place-items: center; width: 32px; height: 28px; flex: 0 0 32px; background: #243f66; border-radius: 6px; color: #d6e6ff; font-size: 10px; font-weight: 700; }
+.studio-detail { position: relative; margin: 5px 0 12px; padding: 12px; border: 1px solid #48658b; border-radius: 8px; background: #203550; }
+.studio-detail p { margin: 8px 0; font-size: 12px; overflow-wrap: anywhere; }
+.studio-detail a { color: #a9d0ff; }
+.studio-close { position: absolute; right: 5px; top: 4px; padding: 2px 5px; }
+.studio-canvas { padding: 0; border: 0; border-radius: 0; position: relative; min-height: 0; background: #101a2b; }
+.studio-counter { position: absolute; top: 13px; left: 12px; z-index: 4; background: #1a2a42; padding: 5px 9px; color: #c7d7ee; font-size: 12px; border-radius: 6px; pointer-events: none; }
+.studio-tile, .studio-boundary { display: flex; gap: 8px; align-items: center; border-radius: 8px; background: #1d304e; border: 1px solid #526d99; box-sizing: border-box; }
+.studio-tile { padding: 8px; min-height: 62px; }
+.studio-tile strong, .studio-boundary strong { display: block; font-size: 12px; overflow-wrap: anywhere; }
+.studio-tile small, .studio-boundary small { display: block; font-size: 9px; color: #a4b7d3; }
+.studio-boundary { width: 100%; height: 100%; align-items: flex-start; padding: 9px; border-style: dashed; background: rgba(70,112,165,.16); }
+.react-flow__node.selected > div { border-color: #b1d3ff; box-shadow: 0 0 0 1px #8dbdff; }
+.studio-inspector fieldset { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; display: grid; gap: 8px; }
+.studio-inspector fieldset fieldset { margin: 0; }
+.studio-inspector label { font-size: 12px; }
+.studio-inspector .studio-check { display: flex; align-items: center; }
+.studio-inspector details { border-top: 1px solid var(--studio-line); padding-block: 9px; }
+.studio-inspector summary { cursor: pointer; font-size: 13px; }
+.studio-inspector form { display: grid; gap: 7px; margin: 8px 0; }
+.studio-inspector li { font-size: 12px; }
+.studio-inspector li button { display: block; margin-top: 4px; }
+.studio-inspector .studio-issues button { width: 100%; text-align: left; overflow-wrap: anywhere; }
+.studio-inspector .studio-issues small { display: block; }
+.studio-alert { margin: 0; padding: 8px 16px; background: #3b2730; color: #ffd4df; }
+@media (max-width: 955px) {
+  .studio-grid { grid-template-columns: 175px minmax(300px, 1fr) 225px; }
+  .studio-panel { padding: 9px; }
+}
+@media (max-width: 720px) {
+  .studio-grid { height: auto; grid-template-columns: 1fr; }
+  .studio-canvas { height: 65vh; order: -1; }
+  .studio-panel { max-height: 55vh; }
+  .studio-top { align-items: flex-start; flex-direction: column; }
+}

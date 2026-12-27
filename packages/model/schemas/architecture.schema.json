@@ -1,0 +1,605 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:archpilot:architecture:1.0",
+  "title": "ArchPilot Architecture Snapshot",
+  "description": "Structural contract; registry and graph validation are required for semantic constraints.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "catalogVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "region": {
+      "enum": [
+        "ap-southeast-1",
+        "us-east-1"
+      ]
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/group"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "workload": {
+      "$ref": "#/$defs/usageMap"
+    },
+    "constraints": {
+      "$ref": "#/$defs/constraints"
+    },
+    "layout": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/layoutItem"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "catalogVersion",
+    "region",
+    "nodes",
+    "groups",
+    "edges",
+    "workload",
+    "constraints",
+    "layout"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+    },
+    "decimal": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+      "maxLength": 64
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+              "maxLength": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "enum": [
+            "count/month",
+            "request-unit/month",
+            "hour/month",
+            "GB",
+            "GB/month",
+            "GB-month",
+            "MB",
+            "KB/request",
+            "ms",
+            "LCU-hour/month",
+            "IOPS",
+            "MB/s",
+            "USD/month",
+            "request/s",
+            "percent",
+            "minute",
+            "GB-second/month"
+          ]
+        },
+        "provenance": {
+          "enum": [
+            "user",
+            "sample",
+            "derived",
+            "unknown"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "derivation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "formulaId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "inputs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "multiplier": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "formulaId",
+            "inputs"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "unit",
+        "provenance"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "provenance": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+                "maxLength": 64
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "provenance": {
+                "const": "derived"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "derivation"
+            ]
+          }
+        }
+      ]
+    },
+    "usageMap": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,127}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/quantity"
+      }
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vpcId": {
+          "$ref": "#/$defs/id"
+        },
+        "subnetIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "azId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": []
+    },
+    "group": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kind": {
+              "const": "vpc"
+            },
+            "region": {
+              "enum": [
+                "ap-southeast-1",
+                "us-east-1"
+              ]
+            },
+            "resourceType": {
+              "const": "AWS::EC2::VPC"
+            },
+            "config": {
+              "$ref": "#/$defs/config"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "kind",
+            "region",
+            "resourceType",
+            "config"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kind": {
+              "const": "az"
+            },
+            "parentId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+            },
+            "zoneKey": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "kind",
+            "parentId",
+            "zoneKey"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kind": {
+              "const": "subnet"
+            },
+            "parentId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+            },
+            "resourceType": {
+              "const": "AWS::EC2::Subnet"
+            },
+            "config": {
+              "$ref": "#/$defs/config"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "kind",
+            "parentId",
+            "resourceType",
+            "config"
+          ]
+        }
+      ]
+    },
+    "node": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kind": {
+              "const": "resource"
+            },
+            "resourceType": {
+              "type": "string",
+              "pattern": "^AWS::[A-Za-z0-9]+::[A-Za-z0-9]+$"
+            },
+            "region": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "ap-southeast-1",
+                    "us-east-1"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "config": {
+              "$ref": "#/$defs/config"
+            },
+            "placement": {
+              "$ref": "#/$defs/placement"
+            },
+            "usageOverrides": {
+              "$ref": "#/$defs/usageMap"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "kind",
+            "resourceType",
+            "region",
+            "config"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kind": {
+              "const": "external"
+            },
+            "externalType": {
+              "enum": [
+                "user",
+                "externalSystem"
+              ]
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "kind",
+            "externalType"
+          ]
+        }
+      ]
+    },
+    "billingLeg": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+        },
+        "chargeType": {
+          "enum": [
+            "internetEgress",
+            "interAzTransfer",
+            "natProcessing",
+            "serviceTransfer",
+            "cloudFrontDelivery"
+          ]
+        },
+        "payerResourceId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+        },
+        "direction": {
+          "enum": [
+            "forward",
+            "reverse"
+          ]
+        },
+        "usage": {
+          "$ref": "#/$defs/quantity"
+        }
+      },
+      "required": [
+        "id",
+        "chargeType",
+        "payerResourceId",
+        "direction",
+        "usage"
+      ]
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+        },
+        "sourceId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+        },
+        "targetId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+        },
+        "type": {
+          "enum": [
+            "invokes",
+            "reads",
+            "writes",
+            "publishes",
+            "consumes",
+            "delivers",
+            "forwards",
+            "origin",
+            "attaches",
+            "securityGroupAssociation",
+            "vpcAttachment",
+            "annotates"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "forward",
+            "bidirectional"
+          ]
+        },
+        "protocol": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "#/$defs/usageMap"
+        },
+        "billingLegs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/billingLeg"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "sourceId",
+        "targetId",
+        "type",
+        "direction"
+      ]
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "monthlyBudget": {
+          "$ref": "#/$defs/quantity"
+        },
+        "expectedPeakRps": {
+          "$ref": "#/$defs/quantity"
+        },
+        "availabilityTarget": {
+          "$ref": "#/$defs/quantity"
+        },
+        "availabilityRequirement": {
+          "enum": [
+            "standard",
+            "high",
+            "unknown"
+          ]
+        },
+        "rto": {
+          "$ref": "#/$defs/quantity"
+        },
+        "rpo": {
+          "$ref": "#/$defs/quantity"
+        },
+        "requiresEncryption": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "requiresRecovery": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "allowsPublicAccess": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": []
+    },
+    "layoutItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ]
+    }
+  }
+}

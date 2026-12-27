@@ -1,0 +1,397 @@
+{
+  "schemaVersion": "1.0",
+  "catalogVersion": "example-v1",
+  "region": "ap-southeast-1",
+  "nodes": [
+    {
+      "id": "alb",
+      "kind": "resource",
+      "label": "Application ALB",
+      "resourceType": "AWS::ElasticLoadBalancingV2::LoadBalancer",
+      "region": "ap-southeast-1",
+      "config": {
+        "Type": "application",
+        "Scheme": "internet-facing",
+        "Count": 1
+      },
+      "placement": {
+        "vpcId": "vpc",
+        "subnetIds": [
+          "public-a",
+          "public-b"
+        ]
+      },
+      "usageOverrides": {
+        "operatingHours": {
+          "value": "730",
+          "unit": "hour/month",
+          "provenance": "sample"
+        },
+        "lcuHours": {
+          "value": "120",
+          "unit": "LCU-hour/month",
+          "provenance": "sample"
+        }
+      }
+    },
+    {
+      "id": "db",
+      "kind": "resource",
+      "label": "Postgres database",
+      "resourceType": "AWS::RDS::DBInstance",
+      "region": "ap-southeast-1",
+      "config": {
+        "Engine": "postgres",
+        "DBInstanceClass": "db.t4g.micro",
+        "MultiAZ": false,
+        "StorageType": "gp3",
+        "AllocatedStorage": 20,
+        "StorageEncrypted": false,
+        "PubliclyAccessible": false,
+        "BackupRetentionPeriod": 0,
+        "Count": 1
+      },
+      "placement": {
+        "vpcId": "vpc",
+        "subnetIds": [
+          "private-a",
+          "private-b"
+        ]
+      }
+    },
+    {
+      "id": "app-sg",
+      "kind": "resource",
+      "label": "App security group",
+      "resourceType": "AWS::EC2::SecurityGroup",
+      "region": "ap-southeast-1",
+      "config": {
+        "IngressState": "known",
+        "IngressRules": [
+          {
+            "protocol": "tcp",
+            "fromPort": 22,
+            "toPort": 22,
+            "sourceType": "cidr",
+            "source": "0.0.0.0/0"
+          }
+        ]
+      },
+      "placement": {
+        "vpcId": "vpc"
+      }
+    },
+    {
+      "id": "app-a",
+      "kind": "resource",
+      "label": "Application A",
+      "resourceType": "AWS::EC2::Instance",
+      "region": "ap-southeast-1",
+      "config": {
+        "InstanceType": "t3.micro",
+        "OperatingSystem": "Linux",
+        "Count": 1
+      },
+      "placement": {
+        "vpcId": "vpc",
+        "subnetIds": [
+          "private-a"
+        ]
+      },
+      "usageOverrides": {
+        "operatingHours": {
+          "value": "730",
+          "unit": "hour/month",
+          "provenance": "sample"
+        }
+      }
+    },
+    {
+      "id": "volume-a",
+      "kind": "resource",
+      "label": "gp3 volume A",
+      "resourceType": "AWS::EC2::Volume",
+      "region": "ap-southeast-1",
+      "config": {
+        "VolumeType": "gp3",
+        "Size": 20,
+        "Iops": 3000,
+        "Throughput": 125,
+        "Count": 1
+      },
+      "placement": {
+        "vpcId": "vpc",
+        "azId": "az-a"
+      }
+    },
+    {
+      "id": "app-b",
+      "kind": "resource",
+      "label": "Application B",
+      "resourceType": "AWS::EC2::Instance",
+      "region": "ap-southeast-1",
+      "config": {
+        "InstanceType": "t3.micro",
+        "OperatingSystem": "Linux",
+        "Count": 1
+      },
+      "placement": {
+        "vpcId": "vpc",
+        "subnetIds": [
+          "private-b"
+        ]
+      },
+      "usageOverrides": {
+        "operatingHours": {
+          "value": "730",
+          "unit": "hour/month",
+          "provenance": "sample"
+        }
+      }
+    },
+    {
+      "id": "volume-b",
+      "kind": "resource",
+      "label": "gp3 volume B",
+      "resourceType": "AWS::EC2::Volume",
+      "region": "ap-southeast-1",
+      "config": {
+        "VolumeType": "gp3",
+        "Size": 20,
+        "Iops": 3000,
+        "Throughput": 125,
+        "Count": 1
+      },
+      "placement": {
+        "vpcId": "vpc",
+        "azId": "az-b"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "id": "vpc",
+      "kind": "vpc",
+      "label": "Application VPC",
+      "region": "ap-southeast-1",
+      "resourceType": "AWS::EC2::VPC",
+      "config": {
+        "CidrBlock": "10.0.0.0/16"
+      }
+    },
+    {
+      "id": "az-a",
+      "kind": "az",
+      "label": "AZ A",
+      "parentId": "vpc",
+      "zoneKey": "A"
+    },
+    {
+      "id": "az-b",
+      "kind": "az",
+      "label": "AZ B",
+      "parentId": "vpc",
+      "zoneKey": "B"
+    },
+    {
+      "id": "public-a",
+      "kind": "subnet",
+      "label": "Public subnet A",
+      "parentId": "az-a",
+      "resourceType": "AWS::EC2::Subnet",
+      "config": {
+        "CidrBlock": "10.0.1.0/24",
+        "SubnetType": "public",
+        "RoutesState": "unknown"
+      }
+    },
+    {
+      "id": "private-a",
+      "kind": "subnet",
+      "label": "Private subnet A",
+      "parentId": "az-a",
+      "resourceType": "AWS::EC2::Subnet",
+      "config": {
+        "CidrBlock": "10.0.2.0/24",
+        "SubnetType": "private",
+        "RoutesState": "unknown"
+      }
+    },
+    {
+      "id": "public-b",
+      "kind": "subnet",
+      "label": "Public subnet B",
+      "parentId": "az-b",
+      "resourceType": "AWS::EC2::Subnet",
+      "config": {
+        "CidrBlock": "10.0.3.0/24",
+        "SubnetType": "public",
+        "RoutesState": "unknown"
+      }
+    },
+    {
+      "id": "private-b",
+      "kind": "subnet",
+      "label": "Private subnet B",
+      "parentId": "az-b",
+      "resourceType": "AWS::EC2::Subnet",
+      "config": {
+        "CidrBlock": "10.0.4.0/24",
+        "SubnetType": "private",
+        "RoutesState": "unknown"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "alb-a",
+      "sourceId": "alb",
+      "targetId": "app-a",
+      "type": "forwards",
+      "direction": "forward"
+    },
+    {
+      "id": "app-volume-a",
+      "sourceId": "app-a",
+      "targetId": "volume-a",
+      "type": "attaches",
+      "direction": "forward"
+    },
+    {
+      "id": "app-db-a",
+      "sourceId": "app-a",
+      "targetId": "db",
+      "type": "writes",
+      "direction": "forward"
+    },
+    {
+      "id": "app-sg-a",
+      "sourceId": "app-a",
+      "targetId": "app-sg",
+      "type": "securityGroupAssociation",
+      "direction": "forward"
+    },
+    {
+      "id": "alb-b",
+      "sourceId": "alb",
+      "targetId": "app-b",
+      "type": "forwards",
+      "direction": "forward"
+    },
+    {
+      "id": "app-volume-b",
+      "sourceId": "app-b",
+      "targetId": "volume-b",
+      "type": "attaches",
+      "direction": "forward"
+    },
+    {
+      "id": "app-db-b",
+      "sourceId": "app-b",
+      "targetId": "db",
+      "type": "writes",
+      "direction": "forward"
+    },
+    {
+      "id": "app-sg-b",
+      "sourceId": "app-b",
+      "targetId": "app-sg",
+      "type": "securityGroupAssociation",
+      "direction": "forward"
+    }
+  ],
+  "workload": {
+    "monthlyApplicationRequests": {
+      "value": "1000000",
+      "unit": "count/month",
+      "provenance": "sample"
+    },
+    "operatingHours": {
+      "value": "730",
+      "unit": "hour/month",
+      "provenance": "sample"
+    }
+  },
+  "constraints": {
+    "availabilityRequirement": "high",
+    "requiresRecovery": true,
+    "requiresEncryption": true,
+    "monthlyBudget": {
+      "value": "100",
+      "unit": "USD/month",
+      "provenance": "sample"
+    }
+  },
+  "layout": {
+    "vpc": {
+      "x": 30,
+      "y": 30,
+      "width": 940,
+      "height": 650
+    },
+    "az-a": {
+      "x": 30,
+      "y": 70,
+      "width": 400,
+      "height": 460
+    },
+    "az-b": {
+      "x": 470,
+      "y": 70,
+      "width": 400,
+      "height": 460
+    },
+    "public-a": {
+      "x": 20,
+      "y": 45,
+      "width": 350,
+      "height": 120
+    },
+    "private-a": {
+      "x": 20,
+      "y": 190,
+      "width": 350,
+      "height": 230
+    },
+    "public-b": {
+      "x": 20,
+      "y": 45,
+      "width": 350,
+      "height": 120
+    },
+    "private-b": {
+      "x": 20,
+      "y": 190,
+      "width": 350,
+      "height": 230
+    },
+    "alb": {
+      "x": 360,
+      "y": 20
+    },
+    "db": {
+      "x": 360,
+      "y": 555
+    },
+    "app-sg": {
+      "x": 30,
+      "y": 555
+    },
+    "app-a": {
+      "x": 20,
+      "y": 55
+    },
+    "app-b": {
+      "x": 20,
+      "y": 55
+    },
+    "volume-a": {
+      "x": 210,
+      "y": 180
+    },
+    "volume-b": {
+      "x": 210,
+      "y": 180
+    }
+  }
+}

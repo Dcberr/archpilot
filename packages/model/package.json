@@ -1,0 +1,1 @@
+{"name":"@archpilot/model","private":true,"type":"module","exports":"./index.mjs","dependencies":{"ajv":"8.17.1"}}

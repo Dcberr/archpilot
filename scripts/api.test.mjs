@@ -1,0 +1,137 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { setTimeout } from 'node:timers/promises';
+import test from 'node:test';
+import { pool } from './database.mjs';
+
+test('HTTP project ownership, validation, CAS, idempotency, scoped versions and restore', async t => {
+  const app = spawn(process.execPath, ['--import', 'tsx', 'src/main.ts'], {
+    cwd: new URL('../apps/api/', import.meta.url),
+    env: { ...process.env, APP_PROFILE: 'local-fast', API_PORT: '18080' }, stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let logs = '';
+  for (const stream of [app.stdout, app.stderr]) stream.on('data', data => { logs += data; });
+  t.after(async () => {
+    app.kill();
+    await pool.end();
+  });
+  const origin = 'http://127.0.0.1:18080';
+  async function api(path, status, { actor = 'dev-alice', method = 'GET', body, key } = {}) {
+    const response = await fetch(origin + '/api/v1' + path, {
+      method, headers: {
+        ...(actor ? { Authorization: 'Bearer ' + actor } : {}),
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(key ? { 'Idempotency-Key': key } : {}),
+      }, body: JSON.stringify(body),
+    });
+    assert.equal(response.status, status, status === response.status ? undefined : await response.clone().text());
+    return status === 204 ? null : response.json();
+  }
+  let ready = false;
+  for (let attempt = 0; attempt < 60 && !ready; attempt++) {
+    ready = await fetch(origin + '/health/ready').then(res => res.ok).catch(() => false);
+    if (!ready) await setTimeout(100);
+  }
+  assert.ok(ready && app.exitCode === null, logs);
+  const vector = await pool.query("SELECT '[1,2]'::vector <-> '[1,3]'::vector AS distance");
+  assert.equal(vector.rows[0].distance, 1);
+  await api('/catalog/services', 401, { actor: '' });
+  const catalog = await api('/catalog/services?version=example-v1&region=us-east-1', 200);
+  assert.equal(catalog.version, 'example-v1');
+  assert.equal(catalog.families.length, 12);
+  assert.equal(catalog.resources.filter(resource => resource.type.startsWith('AWS::')).length, 16);
+  assert.equal(catalog.resources.find(resource => resource.type === 'logical:az').kind, 'az');
+  const lambdaDetails = await api('/catalog/resources/' + encodeURIComponent('AWS::Lambda::Function'), 200);
+  assert.deepEqual(lambdaDetails.resource.fields.find(field => field.key === 'MemorySize'), {
+    key: 'MemorySize', kind: 'integer', min: 128, max: 10240, requiredForCost: true,
+  });
+  assert.ok((await api('/catalog/relationships', 200)).relations.invokes.some(pair => pair[1] === 'AWS::Lambda::Function'));
+  await api('/catalog/services?version=unknown', 404);
+  await api('/catalog/services?region=eu-west-1', 400);
+  await api('/projects', 401, { actor: '' });
+  const name = 'Sprint 2 integration ' + randomUUID();
+  const project = await api('/projects', 201, { method: 'POST', body: { name, region: 'us-east-1' } });
+  const base = '/projects/' + project.id;
+  await api(base, 404, { actor: 'dev-bob' });
+  await api(base + '/draft', 404, { actor: 'dev-bob' });
+  const renamed = await api(base, 200, { method: 'PATCH', body: { name: name + ' renamed' } });
+  const search = await api('/projects?q=' + encodeURIComponent(name), 200);
+  assert.equal(search.items[0].name, renamed.name);
+  const draft = await api(base + '/draft', 200);
+  assert.equal(draft.revision, 0);
+  const snapshot = JSON.parse(await readFile(new URL('../tests/fixtures/serverless-web-api.json', import.meta.url), 'utf8'));
+  snapshot.region = 'us-east-1';
+  for (const node of snapshot.nodes) if (node.region) node.region = snapshot.region;
+  await api(base + '/draft', 422, { method: 'PUT', body: { expectedRevision: 0, snapshot: {} } });
+  const handlerIndex = snapshot.nodes.findIndex(node => node.id === 'handler');
+  const invalidConfig = structuredClone(snapshot);
+  invalidConfig.nodes[handlerIndex].config.MemorySize = 100;
+  const invalidUsage = structuredClone(snapshot);
+  invalidUsage.nodes[handlerIndex].usageOverrides.averageDuration.unit = 'hour/month';
+  const invalidRoute = JSON.parse(await readFile(new URL('../tests/fixtures/three-tier-web.json', import.meta.url), 'utf8'));
+  const subnetIndex = invalidRoute.groups.findIndex(group => group.id === 'public-a');
+  invalidRoute.groups[subnetIndex].config.RoutesState = 'known';
+  invalidRoute.groups[subnetIndex].config.Routes = [
+    { destinationCidr: '0.0.0.0/0', targetType: 'internetGateway', targetId: 'missing' },
+  ];
+  for (const [invalid, code, path] of [
+    [invalidConfig, 'CONFIG_TYPE_OR_RANGE', '/nodes/' + handlerIndex + '/config/MemorySize'],
+    [invalidUsage, 'USAGE_UNIT_INVALID', '/nodes/' + handlerIndex + '/usageOverrides/averageDuration/unit'],
+    [invalidRoute, 'ROUTE_TARGET_MISMATCH', '/groups/' + subnetIndex + '/config/Routes/0/targetId'],
+  ]) {
+    const rejected = await api(base + '/draft', 422, { method: 'PUT', body: { expectedRevision: 0, snapshot: invalid } });
+    assert.equal(rejected.code, 'GRAPH_INVALID');
+    assert.ok(rejected.details.issues.some(issue => issue.code === code && issue.path === path && issue.severity === 'error'));
+  }
+  assert.equal((await api(base + '/draft', 200)).revision, 0);
+  assert.equal((await pool.query('SELECT count(*)::int AS count FROM snapshots WHERE project_id=$1', [project.id])).rows[0].count, 1);
+  snapshot.nodes[handlerIndex].usageOverrides.averageDuration = { value: null, unit: 'ms', provenance: 'unknown' };
+  const body = { expectedRevision: 0, snapshot };
+  const key = randomUUID();
+  const saved = await api(base + '/draft', 200, { method: 'PUT', body, key });
+  assert.equal(saved.revision, 1);
+  assert.ok(saved.validation.issues.some(issue => issue.code === 'USAGE_INPUT_UNKNOWN' && issue.severity === 'warning'));
+  assert.equal(saved.validation.readiness.cost, 'partial');
+  assert.deepEqual(await api(base + '/draft', 200, { method: 'PUT', body, key }), saved);
+  assert.equal((await api(base + '/draft', 409, { method: 'PUT', body: { ...body, expectedRevision: 1 }, key })).code, 'IDEMPOTENCY_CONFLICT');
+  const version = await api(base + '/versions', 201, { method: 'POST', body: { expectedRevision: 1, name: 'Baseline' } });
+  const history = await api(base + '/versions', 200);
+  assert.equal(history.items[0].id, version.id);
+  await api(base + '/versions/' + version.id, 404, { actor: 'dev-bob' });
+
+  // A version saved before stricter validation remains readable, with restore validation at the current boundary.
+  const legacy = (await pool.query(
+    'INSERT INTO snapshots(project_id,payload,content_hash,semantic_hash,workload_hash) VALUES ($1,$2,$3,$3,$3) RETURNING id',
+    [project.id, invalidConfig, randomUUID()],
+  )).rows[0];
+  const oldVersion = (await pool.query(
+    "INSERT INTO versions(project_id,snapshot_id,name,revision) VALUES ($1,$2,'Legacy',0) RETURNING id",
+    [project.id, legacy.id],
+  )).rows[0];
+  assert.deepEqual((await api(base + '/versions/' + oldVersion.id, 200)).snapshot, invalidConfig);
+  assert.equal((await api(base + '/versions/' + oldVersion.id + '/restore', 422, {
+    method: 'POST', body: { expectedRevision: 1 },
+  })).code, 'GRAPH_INVALID');
+  assert.equal((await api(base + '/draft', 200)).revision, 1);
+
+  const blank = draft.snapshot;
+  const responses = await Promise.all(Array.from({ length: 2 }, () => fetch(origin + '/api/v1' + base + '/draft', {
+    method: 'PUT', headers: { Authorization: 'Bearer dev-alice', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ expectedRevision: 1, snapshot: blank }),
+  })));
+  assert.deepEqual(responses.map(response => response.status).sort(), [200, 409]);
+  const restored = await api(base + '/versions/' + version.id + '/restore', 200, {
+    method: 'POST', body: { expectedRevision: 2 }, key: randomUUID(),
+  });
+  assert.equal(restored.revision, 3);
+  assert.deepEqual(restored.snapshot, snapshot);
+  const original = await api(base + '/versions/' + version.id, 200);
+  assert.equal(original.revision, 1);
+  assert.deepEqual(original.snapshot, snapshot);
+  await assert.rejects(pool.query('UPDATE snapshots SET semantic_hash=$1 WHERE project_id=$2 AND id=$3',
+    ['tampered', project.id, version.snapshotId]), /immutable/);
+  await api(base, 204, { method: 'DELETE' });
+  await api(base, 404);
+});
