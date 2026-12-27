@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { serviceCatalog } from './service-catalog.mjs';
 import { createHash } from 'node:crypto';
-import { validatePriceRows } from './pricing.mjs';
+import { validatePriceRows, additionalSelectors } from './pricing.mjs';
 
 export const seedCatalog = JSON.parse(readFileSync(new URL('./data/catalog-source.json', import.meta.url), 'utf8'));
 
@@ -90,7 +90,7 @@ export function validateCandidate(candidate) {
   validatePriceRows(candidate.prices);
   validateRegionalOptions(candidate.options);
   for (const region of serviceCatalog.regions) {
-    if (candidate.prices.filter(row => row.region === region).length !== 9) throw new Error('Missing required pricing meters: ' + region);
+    if (candidate.prices.filter(row => row.region === region).length !== 9 + additionalSelectors.length) throw new Error('Missing required pricing meters: ' + region);
   }
   const geographies = [...new Set(candidate.prices.filter(row => row.region === 'global').map(row => row.geography))];
   if (!geographies.length || geographies.some(geo => candidate.prices.filter(row => row.geography === geo && row.region === 'global').length !== 3)) throw new Error('Incomplete CloudFront geography groups');

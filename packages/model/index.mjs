@@ -235,5 +235,5 @@ export function validateGraph(snapshot, resolvedCatalog = serviceCatalog) {
 }
 
 export { listTemplates, templateCopy } from './templates.mjs';
-export { seedPrices, validatePriceRows, lookupPrice, estimateFoundation, tierCharge } from './pricing.mjs';
+export { seedPrices, validatePriceRows, lookupPrice, estimateFoundation, estimateScenarios, tierCharge } from './pricing.mjs';
 export { seedCatalog, validateCandidate } from './releases.mjs';

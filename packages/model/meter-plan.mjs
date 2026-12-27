@@ -56,7 +56,7 @@ export function planMeters(snapshot, monthHours = '730', trafficMultiplier = '1'
     switch (node.resourceType) {
       case 'AWS::EC2::Instance':
         add(node,'ec2.compute-hours',product(count,duration));
-        add(node,'vpc.public-ipv4',val('publicIpv4Hours'));
+        add(node,'vpc.public-ipv4',explicit('publicIpv4Hours') ? val('publicIpv4Hours') : product(number(c.PublicIpv4Count),duration));
         break;
       case 'AWS::EC2::Volume': {
         add(node,'ebs.gp3-storage',explicit('storage') ? val('storage') : product(count,number(c.Size),fraction));
@@ -68,12 +68,13 @@ export function planMeters(snapshot, monthHours = '730', trafficMultiplier = '1'
       }
       case 'AWS::EC2::NatGateway':
         add(node,'vpc.nat-hours',product(count,duration));
+        add(node,'vpc.public-ipv4',explicit('publicIpv4Hours') ? val('publicIpv4Hours') : c.ConnectivityType === 'private' ? D0 : null);
         add(node,'vpc.nat-data',val('processedData'),{explicit:explicit('processedData')});
         break;
       case 'AWS::ElasticLoadBalancingV2::LoadBalancer':
         add(node,'alb.hours',product(count,duration));
-        add(node,'alb.lcu',val('lcuHours'));
-        add(node,'vpc.public-ipv4',val('publicIpv4Hours'));
+        add(node,'alb.lcu',trafficMultiplier !== '1' && usage.lcuHours?.resolution !== 'derived' ? null : val('lcuHours'));
+        add(node,'vpc.public-ipv4',explicit('publicIpv4Hours') ? val('publicIpv4Hours') : c.Scheme === 'internal' ? D0 : null);
         break;
       case 'AWS::S3::Bucket':
         add(node,'s3.standard-storage',val('storage')); add(node,'s3.get',val('getRequests')); add(node,'s3.put',val('putRequests')); break;

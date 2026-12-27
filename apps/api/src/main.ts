@@ -10,7 +10,7 @@ import { Pool } from 'pg';
 import { identity } from './auth.js';
 import { loadConfig } from './config.js';
 import { ProjectService } from './projects.js';
-import { listTemplates, estimateFoundation, validateGraph, lookupPrice, regions, type Region, type Snapshot } from '@archpilot/model';
+import { listTemplates, estimateFoundation, estimateScenarios, digest, validateGraph, lookupPrice, regions, type Region, type Snapshot } from '@archpilot/model';
 import { catalogFor, catalogEvidence, pricingFor } from './data-releases.js';
 
 const config = loadConfig();
@@ -87,6 +87,50 @@ class ProjectController {
       pricingPublicationOldest: new Date(oldestPublication).toISOString(),
       pricingFreshness: Date.now() - oldestPublication > 48 * 3600_000 ? 'publication-older-than-48h' : 'recent-publication',
       ...estimateFoundation(draft.snapshot as Snapshot, pricing.prices) };
+  }
+
+  private async costRun(owner: string, id: string, input: Record<string, unknown>, scenarios: boolean) {
+    if (input.pricingSnapshotId !== undefined && typeof input.pricingSnapshotId !== 'string') throw new BadRequestException('Invalid pricing snapshot');
+    const draft = await projects.draft(owner,id);
+    const catalog = await catalogFor(pool,draft.snapshot.catalogVersion);
+    if (!validateGraph(draft.snapshot,catalog).valid) throw new BadRequestException('Invalid architecture');
+    const pricing = await pricingFor(pool,input.pricingSnapshotId as string | undefined);
+    const calculation = { semanticHash:draft.semanticHash, workloadHash:draft.workloadHash,
+      catalogVersion:catalog.version, pricingSnapshotId:pricing.id, calculatorVersion:'sprint5-v1', mappingVersion:'sprint5-v1',
+      currency:'USD', monthHours:'730', scenario:scenarios ? 'traffic-1-2-5' : 'baseline' };
+    const context = { ...calculation, calculationHash:digest(calculation),snapshotId:draft.snapshotId,revision:draft.revision };
+    const estimateId = digest(context);
+    const cached = (await pool.query('SELECT result FROM cost_estimates WHERE project_id=$1 AND id=$2',[id,estimateId])).rows[0];
+    if (cached) return cached.result;
+    const oldestPublication = Math.min(...pricing.prices.map(price => Date.parse(price.publicationDate)));
+    const previous = (await pool.query("SELECT result FROM cost_estimates WHERE project_id=$1 AND context->>'calculationHash'=$2 LIMIT 1",[id,context.calculationHash])).rows[0];
+    const calculated = previous?.result ?? (scenarios ? { scenarios:estimateScenarios(draft.snapshot as Snapshot,pricing.prices) }
+      : estimateFoundation(draft.snapshot as Snapshot,pricing.prices));
+    const result = { ...calculated,id:estimateId, ...context, createdAt:new Date().toISOString(), calculationCacheHit:Boolean(previous),
+      pricingPublicationOldest:new Date(oldestPublication).toISOString(),pricingSource:pricing.source };
+    // Preserve a bundled price capture referenced by an estimate even before a release is published.
+    if (pricing.source === 'bundled-capture') await pool.query("INSERT INTO data_releases(kind,id,payload) VALUES ('pricing',$1,$2) ON CONFLICT DO NOTHING",[pricing.id,JSON.stringify(pricing.prices)]);
+    const inserted = await pool.query('INSERT INTO cost_estimates(project_id,id,snapshot_id,context,result) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING result',
+      [id,estimateId,draft.snapshotId,JSON.stringify(context),JSON.stringify(result)]);
+    return inserted.rows[0]?.result ?? (await pool.query('SELECT result FROM cost_estimates WHERE project_id=$1 AND id=$2',[id,estimateId])).rows[0].result;
+  }
+
+  @Post('projects/:id/cost-estimates')
+  async createEstimate(@Headers('authorization') auth: string, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
+    return this.costRun(await act(auth),id,object(body),false);
+  }
+
+  @Post('projects/:id/cost-estimates/scenarios')
+  async compareScenarios(@Headers('authorization') auth: string, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
+    return this.costRun(await act(auth),id,object(body),true);
+  }
+
+  @Get('projects/:id/cost-estimates/:estimateId')
+  async getEstimate(@Headers('authorization') auth: string, @Param('id', ParseUUIDPipe) id: string, @Param('estimateId') estimateId: string) {
+    await projects.draft(await act(auth),id);
+    const row = (await pool.query('SELECT result FROM cost_estimates WHERE project_id=$1 AND id=$2',[id,estimateId])).rows[0];
+    if (!row) throw new NotFoundException('Cost estimate not found.');
+    return row.result;
   }
 
   @Get('projects')
@@ -176,12 +220,16 @@ class CatalogController {
   @Get('pricing')
   async pricing(@Headers('authorization') auth: string, @Query('region') region: string, @Query('meter') meter: string,
     @Query('pricingSnapshotId') id?: string, @Query('geography') geography?: string,
-    @Query('instanceType') instanceType?: string, @Query('currency') currency?: string, @Query('term') term?: string) {
+    @Query('instanceType') instanceType?: string, @Query('currency') currency?: string, @Query('term') term?: string,
+    @Query('dbInstanceClass') dbInstanceClass?: string, @Query('multiAZ') multiAZ?: string, @Query('storageType') storageType?: string,
+    @Query('deliveryType') deliveryType?: string) {
     await act(auth);
-    if (!regions.includes(region as Region) || !meter) throw new BadRequestException('Supported Region and meter are required.');
+    if (!regions.includes(region as Region) || !meter || (multiAZ !== undefined && !['true','false'].includes(multiAZ))) throw new BadRequestException('Supported Region and meter are required; multiAZ must be true or false.');
     const pricing = await pricingFor(pool,id);
     const result = lookupPrice(pricing.prices,region as Region,meter,{ViewerGeography:geography,
-      InstanceType:instanceType,OperatingSystem:'Linux',VolumeType:'gp3',StorageClass:'STANDARD',Architectures:['x86_64']},{currency,term});
+      InstanceType:instanceType,OperatingSystem:'Linux',VolumeType:'gp3',StorageClass:'STANDARD',Architectures:['x86_64'],
+      Type:'application',ProtocolType:'HTTP',Engine:'postgres',DBInstanceClass:dbInstanceClass,MultiAZ:multiAZ === undefined ? undefined : multiAZ === 'true',StorageType:storageType,
+      BillingMode:'PAY_PER_REQUEST',TableClass:'STANDARD',FifoQueue:false,FifoTopic:false,DeliveryType:deliveryType},{currency,term});
     return { pricingSnapshotId:pricing.id, ...result };
   }
 

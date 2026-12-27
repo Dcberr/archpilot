@@ -120,7 +120,8 @@ if __name__ == '__main__':
     args = parser.parse_args()
     import runpy
     additional = runpy.run_path(str(Path(__file__).with_name('extract-regional-options.py')))['extract'](args.input)
-    candidate = dict(prices=extract_prices(args.input) + additional['cloudfront'],
+    extra_prices = runpy.run_path(str(Path(__file__).with_name('extract-cost-prices.py')))['extract'](args.input)
+    candidate = dict(prices=extract_prices(args.input) + additional['cloudfront'] + extra_prices,
                      catalog=extract_catalog(args.input), options=additional['options'])
     args.output.write_text(json.dumps(candidate, indent=2) + '\n')
     print(f"Extracted {len(candidate['prices'])} price groups and {len(candidate['catalog'])} regional schemas")

@@ -44,6 +44,8 @@ export function templateCopy(id: unknown, version: unknown, region: Region): Sna
 export type PriceRow = { region: Region | 'global'; geography?: string; publicationDate: string; meter: string; sku: string; source: string; sourceSha256: string; offerVersion: string; effectiveDate: string; attributes: Record<string,string>; dimensions: { rateCode: string; beginRange: string; endRange: string; unit: string; pricePerUnit: { USD: string } }[] };
 export const seedPrices: PriceRow[];
 export const seedCatalog: unknown[];
-export function estimateFoundation(snapshot: Snapshot, rows: PriceRow[], monthHours?: string): { currency: string; status: string; knownMonthlySubtotal: string; items: unknown[]; missing: unknown[]; monthHours: string; scope: string };
+export function estimateFoundation(snapshot: Snapshot, rows: PriceRow[], monthHours?: string, trafficMultiplier?: string): { currency: string; status: string; knownMonthlySubtotal: string; annualProjection: string; coverage: { priced: number; missing: number }; trafficMultiplier: string; byResource: Record<string,string>; byService: Record<string,string>; items: unknown[]; missing: unknown[]; monthHours: string; scope: string };
 
 export function lookupPrice(rows: PriceRow[], region: Region, meter: string, config?: Record<string,unknown>, context?: { currency?: string; term?: string; asOf?: string }): { row?: PriceRow; reason?: string };
+
+export function estimateScenarios(snapshot: Snapshot, rows: PriceRow[]): (ReturnType<typeof estimateFoundation> & { changes: { id: string; resourceId: string; meter: string; baselineQuantity: string | null; scenarioQuantity: string | null }[]; comparable: boolean; knownMonthlyDelta: string | null; scalingPolicy: string })[];

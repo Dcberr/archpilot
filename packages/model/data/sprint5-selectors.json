@@ -1,0 +1,348 @@
+[
+  {
+    "meter": "vpc.nat-hours",
+    "service": "AmazonEC2",
+    "family": "NAT Gateway",
+    "usage": "NatGateway-Hours",
+    "attributes": {
+      "operation": "NatGateway"
+    },
+    "units": [
+      "Hrs"
+    ]
+  },
+  {
+    "meter": "vpc.nat-data",
+    "service": "AmazonEC2",
+    "family": "NAT Gateway",
+    "usage": "NatGateway-Bytes",
+    "attributes": {
+      "operation": "NatGateway"
+    },
+    "units": [
+      "GB"
+    ]
+  },
+  {
+    "meter": "vpc.public-ipv4",
+    "service": "AmazonVPC",
+    "usage": "PublicIPv4:InUseAddress",
+    "attributes": {
+      "group": "VPCPublicIPv4Address"
+    },
+    "units": [
+      "Hrs"
+    ]
+  },
+  {
+    "meter": "network.inter-az",
+    "service": "AmazonEC2",
+    "family": "Data Transfer",
+    "usage": "DataTransfer-Regional-Bytes",
+    "attributes": {
+      "transferType": "IntraRegion"
+    },
+    "units": [
+      "GB"
+    ]
+  },
+  {
+    "meter": "alb.hours",
+    "service": "AWSELB",
+    "family": "Load Balancer-Application",
+    "usage": "LoadBalancerUsage",
+    "attributes": {
+      "operation": "LoadBalancing:Application"
+    },
+    "config": {
+      "Type": "application"
+    },
+    "units": [
+      "Hrs"
+    ]
+  },
+  {
+    "meter": "alb.lcu",
+    "service": "AWSELB",
+    "family": "Load Balancer-Application",
+    "usage": "LCUUsage",
+    "attributes": {
+      "operation": "LoadBalancing:Application"
+    },
+    "config": {
+      "Type": "application"
+    },
+    "units": [
+      "LCU-Hrs"
+    ]
+  },
+  {
+    "meter": "apigw.http-requests",
+    "service": "AmazonApiGateway",
+    "family": "API Calls",
+    "usage": "ApiGatewayHttpRequest",
+    "attributes": {
+      "operation": "ApiGatewayHttpApi"
+    },
+    "config": {
+      "ProtocolType": "HTTP"
+    },
+    "units": [
+      "Requests"
+    ]
+  },
+  {
+    "meter": "rds.postgres-instance",
+    "service": "AmazonRDS",
+    "family": "Database Instance",
+    "usage": "InstanceUsage:db.t4g.micro",
+    "attributes": {
+      "databaseEngine": "PostgreSQL",
+      "deploymentOption": "Single-AZ",
+      "instanceType": "db.t4g.micro"
+    },
+    "config": {
+      "Engine": "postgres",
+      "DBInstanceClass": "db.t4g.micro",
+      "MultiAZ": false
+    },
+    "units": [
+      "Hrs"
+    ]
+  },
+  {
+    "meter": "rds.postgres-instance",
+    "service": "AmazonRDS",
+    "family": "Database Instance",
+    "usage": "Multi-AZUsage:db.t4g.micro",
+    "attributes": {
+      "databaseEngine": "PostgreSQL",
+      "deploymentOption": "Multi-AZ",
+      "instanceType": "db.t4g.micro"
+    },
+    "config": {
+      "Engine": "postgres",
+      "DBInstanceClass": "db.t4g.micro",
+      "MultiAZ": true
+    },
+    "units": [
+      "Hrs"
+    ]
+  },
+  {
+    "meter": "rds.storage",
+    "service": "AmazonRDS",
+    "family": "Database Storage",
+    "usage": "RDS:GP3-Storage",
+    "attributes": {
+      "databaseEngine": "PostgreSQL",
+      "deploymentOption": "Single-AZ",
+      "volumeType": "General Purpose-GP3"
+    },
+    "config": {
+      "Engine": "postgres",
+      "MultiAZ": false,
+      "StorageType": "gp3"
+    },
+    "units": [
+      "GB-Mo"
+    ]
+  },
+  {
+    "meter": "rds.storage",
+    "service": "AmazonRDS",
+    "family": "Database Storage",
+    "usage": "RDS:Multi-AZ-GP3-Storage",
+    "attributes": {
+      "databaseEngine": "PostgreSQL",
+      "deploymentOption": "Multi-AZ",
+      "volumeType": "General Purpose-GP3"
+    },
+    "config": {
+      "Engine": "postgres",
+      "MultiAZ": true,
+      "StorageType": "gp3"
+    },
+    "units": [
+      "GB-Mo"
+    ]
+  },
+  {
+    "meter": "rds.storage",
+    "service": "AmazonRDS",
+    "family": "Database Storage",
+    "usage": "RDS:GP2-Storage",
+    "attributes": {
+      "databaseEngine": "PostgreSQL",
+      "deploymentOption": "Single-AZ"
+    },
+    "config": {
+      "Engine": "postgres",
+      "MultiAZ": false,
+      "StorageType": "gp2"
+    },
+    "units": [
+      "GB-Mo"
+    ]
+  },
+  {
+    "meter": "rds.storage",
+    "service": "AmazonRDS",
+    "family": "Database Storage",
+    "usage": "RDS:Multi-AZ-GP2-Storage",
+    "attributes": {
+      "databaseEngine": "PostgreSQL",
+      "deploymentOption": "Multi-AZ"
+    },
+    "config": {
+      "Engine": "postgres",
+      "MultiAZ": true,
+      "StorageType": "gp2"
+    },
+    "units": [
+      "GB-Mo"
+    ]
+  },
+  {
+    "meter": "rds.backup",
+    "service": "AmazonRDS",
+    "family": "Storage Snapshot",
+    "usage": "RDS:ChargedBackupUsage",
+    "attributes": {
+      "databaseEngine": "PostgreSQL",
+      "operation": "CreateDBInstance:0014",
+      "deploymentOption": "Single-AZ"
+    },
+    "config": {
+      "Engine": "postgres"
+    },
+    "units": [
+      "GB-Mo"
+    ]
+  },
+  {
+    "meter": "dynamodb.read",
+    "service": "AmazonDynamoDB",
+    "family": "Amazon DynamoDB PayPerRequest Throughput",
+    "usage": "ReadRequestUnits",
+    "attributes": {
+      "group": "DDB-ReadUnits",
+      "operation": "PayPerRequestThroughput"
+    },
+    "config": {
+      "BillingMode": "PAY_PER_REQUEST",
+      "TableClass": "STANDARD"
+    },
+    "units": [
+      "ReadRequestUnits"
+    ]
+  },
+  {
+    "meter": "dynamodb.write",
+    "service": "AmazonDynamoDB",
+    "family": "Amazon DynamoDB PayPerRequest Throughput",
+    "usage": "WriteRequestUnits",
+    "attributes": {
+      "group": "DDB-WriteUnits",
+      "operation": "PayPerRequestThroughput"
+    },
+    "config": {
+      "BillingMode": "PAY_PER_REQUEST",
+      "TableClass": "STANDARD"
+    },
+    "units": [
+      "WriteRequestUnits"
+    ]
+  },
+  {
+    "meter": "dynamodb.storage",
+    "service": "AmazonDynamoDB",
+    "family": "Database Storage",
+    "usage": "TimedStorage-ByteHrs",
+    "attributes": {},
+    "config": {
+      "BillingMode": "PAY_PER_REQUEST",
+      "TableClass": "STANDARD"
+    },
+    "units": [
+      "GB-Mo"
+    ]
+  },
+  {
+    "meter": "sqs.standard-requests",
+    "service": "AWSQueueService",
+    "family": "API Request",
+    "usage": "Requests-RBP",
+    "singaporeUsage": "Requests-Tier1",
+    "attributes": {
+      "queueType": "Standard",
+      "group": "SQS-APIRequest-Tier1"
+    },
+    "config": {
+      "FifoQueue": false
+    },
+    "units": [
+      "Requests"
+    ]
+  },
+  {
+    "meter": "sns.standard-publish",
+    "service": "AmazonSNS",
+    "family": "API Request",
+    "usage": "Requests-Tier1",
+    "attributes": {
+      "group": "SNS-Requests-Tier1"
+    },
+    "config": {
+      "FifoTopic": false
+    },
+    "units": [
+      "Requests"
+    ]
+  },
+  {
+    "meter": "sns.delivery",
+    "service": "AmazonSNS",
+    "family": "Message Delivery",
+    "usage": "DeliveryAttempts-SQS",
+    "attributes": {
+      "endpointType": "Amazon SQS"
+    },
+    "config": {
+      "FifoTopic": false,
+      "DeliveryType": "sqs"
+    },
+    "units": [
+      "Notifications"
+    ]
+  },
+  {
+    "meter": "sns.delivery",
+    "service": "AmazonSNS",
+    "family": "Message Delivery",
+    "usage": "DeliveryAttempts-LAMBDA",
+    "attributes": {
+      "endpointType": "AWS Lambda"
+    },
+    "config": {
+      "FifoTopic": false,
+      "DeliveryType": "lambda"
+    },
+    "units": [
+      "Notifications"
+    ]
+  },
+  {
+    "meter": "network.internet-egress",
+    "service": "AWSDataTransfer",
+    "family": "Data Transfer",
+    "usage": "DataTransfer-Out-Bytes",
+    "attributes": {
+      "transferType": "AWS Outbound",
+      "toLocation": "External"
+    },
+    "units": [
+      "GB"
+    ]
+  }
+]

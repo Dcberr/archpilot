@@ -5,7 +5,7 @@ from urllib.request import urlopen
 import shutil
 
 REGIONS = ('us-east-1', 'ap-southeast-1')
-SERVICES = ('AmazonEC2', 'AWSLambda', 'AmazonS3', 'AmazonRDS')
+SERVICES = ('AmazonEC2', 'AWSLambda', 'AmazonS3', 'AmazonRDS', 'AmazonVPC', 'AWSELB', 'AmazonApiGateway', 'AmazonDynamoDB', 'AWSQueueService', 'AmazonSNS', 'AWSDataTransfer')
 
 
 def download(url, destination):

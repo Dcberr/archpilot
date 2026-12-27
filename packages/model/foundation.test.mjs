@@ -39,7 +39,7 @@ test('resolver honors override zero and unknown, exact decimal derived traffic, 
 });
 
 test('public captured price candidates and schema evidence cover both regions; gaps reject publication', () => {
-  assert.equal(validateCandidate({prices:seedPrices,catalog:seedCatalog,options:seedOptions}).prices.length,48);
+  assert.equal(validateCandidate({prices:seedPrices,catalog:seedCatalog,options:seedOptions}).prices.length,92);
   assert.equal(seedCatalog.length,32);
   assert.throws(() => validateCandidate({prices:seedPrices.slice(1),catalog:seedCatalog,options:seedOptions}));
   assert.throws(() => validateCandidate({prices:seedPrices,catalog:seedCatalog.slice(1),options:seedOptions}));

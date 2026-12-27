@@ -87,6 +87,44 @@ test('HTTP project ownership, validation, CAS, idempotency, scoped versions and 
   assert.deepEqual(pinned.pricingGroups, foundation.pricingGroups);
   await api('/projects/' + copied.id + '/estimate-foundation?pricingSnapshotId=unknown', 404);
   await api('/catalog/services?version=example-v1@unknown', 404);
+  const rdsPrice = await api('/catalog/pricing?region=us-east-1&meter=rds.postgres-instance&dbInstanceClass=db.t4g.micro&multiAZ=true',200);
+  assert.equal(rdsPrice.row.attributes.deploymentOption,'Multi-AZ');
+  assert.equal(rdsPrice.row.dimensions[0].pricePerUnit.USD,'0.0320000000');
+  const snsPrice = await api('/catalog/pricing?region=ap-southeast-1&meter=sns.delivery&deliveryType=lambda',200);
+  assert.equal(snsPrice.row.attributes.endpointType,'AWS Lambda');
+  assert.equal(snsPrice.row.dimensions[0].pricePerUnit.USD,'0.0000000000');
+
+  const costPath = '/projects/' + copied.id + '/cost-estimates';
+  const cost = await api(costPath,201,{method:'POST',body:{pricingSnapshotId:foundation.pricingSnapshotId}});
+  assert.equal(cost.knownMonthlySubtotal,foundation.knownMonthlySubtotal);
+  assert.equal(cost.pricingSnapshotId,foundation.pricingSnapshotId);
+  assert.equal(cost.snapshotId,copiedDraft.snapshotId);
+  assert.equal((await api(costPath,201,{method:'POST',body:{pricingSnapshotId:foundation.pricingSnapshotId}})).id,cost.id);
+  assert.deepEqual(await api(costPath+'/'+cost.id,200),cost);
+  await api(costPath+'/'+cost.id,404,{actor:'dev-bob'});
+  await api(costPath,404,{actor:'dev-bob',method:'POST',body:{}});
+  await api(costPath,400,{method:'POST',body:{pricingSnapshotId:42}});
+  await api(costPath,404,{method:'POST',body:{pricingSnapshotId:'missing'}});
+  const scenario = await api(costPath+'/scenarios',201,{method:'POST',body:{pricingSnapshotId:cost.pricingSnapshotId}});
+  assert.equal(scenario.pricingSnapshotId,cost.pricingSnapshotId);
+  assert.deepEqual(scenario.scenarios.map(item=>item.trafficMultiplier),['1','2','5']);
+  assert.equal(scenario.scenarios[0].knownMonthlySubtotal,cost.knownMonthlySubtotal);
+  assert.equal(scenario.scenarios[0].knownMonthlyDelta,'0');
+  assert.equal(scenario.scenarios[1].knownMonthlyDelta,null);
+  assert.deepEqual(await api(costPath+'/'+scenario.id,200),scenario);
+  assert.equal((await pool.query('SELECT count(*)::int AS total FROM cost_estimates WHERE project_id=$1',[copied.id])).rows[0].total,2);
+  const layoutOnly = structuredClone(copiedDraft.snapshot);
+  const layoutId = Object.keys(layoutOnly.layout)[0];
+  layoutOnly.layout[layoutId].x += 1;
+  const movedDraft = await api('/projects/'+copied.id+'/draft',200,{method:'PUT',body:{expectedRevision:copiedDraft.revision,snapshot:layoutOnly}});
+  const moved = await api(costPath,201,{method:'POST',body:{pricingSnapshotId:cost.pricingSnapshotId}});
+  assert.notEqual(moved.id,cost.id);
+  assert.equal(moved.snapshotId,movedDraft.snapshotId);
+  assert.equal(moved.calculationHash,cost.calculationHash);
+  assert.equal(moved.calculationCacheHit,true);
+  assert.equal(moved.knownMonthlySubtotal,cost.knownMonthlySubtotal);
+
+
 
   assert.ok(Number(foundation.knownMonthlySubtotal) > 0);
   assert.ok((await api('/catalog/sources', 200)).evidence.length === 32);

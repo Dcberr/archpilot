@@ -2424,5 +2424,1799 @@
     ],
     "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.json",
     "sourceSha256": "1cbb3d97efd4b8d7f584518da8504f758e27c09a8b8c8e98e601657087b6489e"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AWSDataTransfer",
+    "meter": "network.internet-egress",
+    "sku": "HQEH3ZWJVT46JHRG",
+    "productFamily": "Data Transfer",
+    "attributes": {
+      "servicecode": "AWSDataTransfer",
+      "transferType": "AWS Outbound",
+      "fromLocation": "US East (N. Virginia)",
+      "fromLocationType": "AWS Region",
+      "toLocation": "External",
+      "toLocationType": "Other",
+      "usagetype": "DataTransfer-Out-Bytes",
+      "operation": "",
+      "fromRegionCode": "us-east-1",
+      "servicename": "AWS Data Transfer",
+      "toRegionCode": ""
+    },
+    "offerVersion": "20261216201215",
+    "publicationDate": "2026-12-16T20:12:15Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "HQEH3ZWJVT46JHRG.JRTCKXETXF.Q3Z75P77EN",
+        "beginRange": "0",
+        "endRange": "10240",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0900000000"
+        }
+      },
+      {
+        "rateCode": "HQEH3ZWJVT46JHRG.JRTCKXETXF.VF6T3GAUKQ",
+        "beginRange": "10240",
+        "endRange": "51200",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0850000000"
+        }
+      },
+      {
+        "rateCode": "HQEH3ZWJVT46JHRG.JRTCKXETXF.N9EW5UVVPA",
+        "beginRange": "51200",
+        "endRange": "153600",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0700000000"
+        }
+      },
+      {
+        "rateCode": "HQEH3ZWJVT46JHRG.JRTCKXETXF.GPHXDESFBB",
+        "beginRange": "153600",
+        "endRange": "Inf",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0500000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/us-east-1/index.json",
+    "sourceSha256": "52a03508a56a310e0cf0db5a160aaf436165be4a4f5751114db44ba6733e24be"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AWSELB",
+    "meter": "alb.lcu",
+    "sku": "P2XGEJ8N3KU52WA8",
+    "productFamily": "Load Balancer-Application",
+    "attributes": {
+      "servicecode": "AWSELB",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "group": "ELB:Balancing",
+      "groupDescription": "Used Application Load Balancer capacity units-hr",
+      "usagetype": "LCUUsage",
+      "operation": "LoadBalancing:Application",
+      "regionCode": "us-east-1",
+      "servicename": "Elastic Load Balancing"
+    },
+    "offerVersion": "20261210175411",
+    "publicationDate": "2026-12-10T17:54:11Z",
+    "effectiveDate": "2026-11-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "P2XGEJ8N3KU52WA8.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "LCU-Hrs",
+        "pricePerUnit": {
+          "USD": "0.0080000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/current/us-east-1/index.json",
+    "sourceSha256": "8bcf4c2dc839c11497d97e07be58ce2cb761f00fa9a92036d080e8fa85e75bed"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AWSELB",
+    "meter": "alb.hours",
+    "sku": "37CUWUT8GSNQEPUV",
+    "productFamily": "Load Balancer-Application",
+    "attributes": {
+      "servicecode": "AWSELB",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "group": "ELB:Balancing",
+      "groupDescription": "LoadBalancer hourly usage by Application Load Balancer",
+      "usagetype": "LoadBalancerUsage",
+      "operation": "LoadBalancing:Application",
+      "regionCode": "us-east-1",
+      "servicename": "Elastic Load Balancing"
+    },
+    "offerVersion": "20261210175411",
+    "publicationDate": "2026-12-10T17:54:11Z",
+    "effectiveDate": "2026-11-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "37CUWUT8GSNQEPUV.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Hrs",
+        "pricePerUnit": {
+          "USD": "0.0225000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/current/us-east-1/index.json",
+    "sourceSha256": "8bcf4c2dc839c11497d97e07be58ce2cb761f00fa9a92036d080e8fa85e75bed"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AWSQueueService",
+    "meter": "sqs.standard-requests",
+    "sku": "8RN6B8U4MERHRXP3",
+    "productFamily": "API Request",
+    "attributes": {
+      "servicecode": "AWSQueueService",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "group": "SQS-APIRequest-Tier1",
+      "groupDescription": "Amazon SQS Requests",
+      "usagetype": "Requests-RBP",
+      "operation": "",
+      "messageDeliveryFrequency": "At Least Once",
+      "messageDeliveryOrder": "Not Guaranteed",
+      "queueType": "Standard",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Simple Queue Service"
+    },
+    "offerVersion": "20261210175425",
+    "publicationDate": "2026-12-10T17:54:25Z",
+    "effectiveDate": "2026-11-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "8RN6B8U4MERHRXP3.JRTCKXETXF.VXGXCWQKTY",
+        "beginRange": "0",
+        "endRange": "100000000000",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000004000"
+        }
+      },
+      {
+        "rateCode": "8RN6B8U4MERHRXP3.JRTCKXETXF.9JVYQWEJJY",
+        "beginRange": "100000000000",
+        "endRange": "200000000000",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000003000"
+        }
+      },
+      {
+        "rateCode": "8RN6B8U4MERHRXP3.JRTCKXETXF.27HCEGFCXT",
+        "beginRange": "200000000000",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000002400"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSQueueService/current/us-east-1/index.json",
+    "sourceSha256": "5a6659580cdeb5b757fc4a378bb185ce4956e293ae918fd1eb818d67f1fae78a"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonApiGateway",
+    "meter": "apigw.http-requests",
+    "sku": "FC2TWT2UEPTBKVBX",
+    "productFamily": "API Calls",
+    "attributes": {
+      "servicecode": "AmazonApiGateway",
+      "description": "HTTP API Requests",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "usagetype": "USE1-ApiGatewayHttpRequest",
+      "operation": "ApiGatewayHttpApi",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon API Gateway"
+    },
+    "offerVersion": "20261210175445",
+    "publicationDate": "2026-12-10T17:54:45Z",
+    "effectiveDate": "2026-11-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "FC2TWT2UEPTBKVBX.JRTCKXETXF.9NXBCPDZYR",
+        "beginRange": "0",
+        "endRange": "300000000",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000010000"
+        }
+      },
+      {
+        "rateCode": "FC2TWT2UEPTBKVBX.JRTCKXETXF.Y5DREYKEMT",
+        "beginRange": "300000000",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000009000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonApiGateway/current/us-east-1/index.json",
+    "sourceSha256": "90e4c98083e0ee64651c99539f5f022990ae2df49b8c92811b49c055eaec3582"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonDynamoDB",
+    "meter": "dynamodb.storage",
+    "sku": "F3E2EDSYC6ZNW7XP",
+    "productFamily": "Database Storage",
+    "attributes": {
+      "servicecode": "AmazonDynamoDB",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "volumeType": "Amazon DynamoDB - Indexed DataStore",
+      "usagetype": "TimedStorage-ByteHrs",
+      "operation": "",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon DynamoDB"
+    },
+    "offerVersion": "20261210175451",
+    "publicationDate": "2026-12-10T17:54:51Z",
+    "effectiveDate": "2026-11-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "F3E2EDSYC6ZNW7XP.JRTCKXETXF.G2A93NZ7DT",
+        "beginRange": "0",
+        "endRange": "25",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.0000000000"
+        }
+      },
+      {
+        "rateCode": "F3E2EDSYC6ZNW7XP.JRTCKXETXF.VYAP54KATQ",
+        "beginRange": "25",
+        "endRange": "Inf",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.2500000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/current/us-east-1/index.json",
+    "sourceSha256": "b338d5462f179d7f8cd918ede9417a95126b2c653b2c7e8ff6072ce416aeafcd"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonDynamoDB",
+    "meter": "dynamodb.write",
+    "sku": "FGXVD96DKJMUASY3",
+    "productFamily": "Amazon DynamoDB PayPerRequest Throughput",
+    "attributes": {
+      "servicecode": "AmazonDynamoDB",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "group": "DDB-WriteUnits",
+      "groupDescription": "DynamoDB PayPerRequest Write Request Units",
+      "usagetype": "WriteRequestUnits",
+      "operation": "PayPerRequestThroughput",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon DynamoDB"
+    },
+    "offerVersion": "20261210175451",
+    "publicationDate": "2026-12-10T17:54:51Z",
+    "effectiveDate": "2026-11-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "FGXVD96DKJMUASY3.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "WriteRequestUnits",
+        "pricePerUnit": {
+          "USD": "0.0000006250"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/current/us-east-1/index.json",
+    "sourceSha256": "b338d5462f179d7f8cd918ede9417a95126b2c653b2c7e8ff6072ce416aeafcd"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonDynamoDB",
+    "meter": "dynamodb.read",
+    "sku": "4W4ZMC46EHE8XTTZ",
+    "productFamily": "Amazon DynamoDB PayPerRequest Throughput",
+    "attributes": {
+      "servicecode": "AmazonDynamoDB",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "group": "DDB-ReadUnits",
+      "groupDescription": "DynamoDB PayPerRequest Read Request Units",
+      "usagetype": "ReadRequestUnits",
+      "operation": "PayPerRequestThroughput",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon DynamoDB"
+    },
+    "offerVersion": "20261210175451",
+    "publicationDate": "2026-12-10T17:54:51Z",
+    "effectiveDate": "2026-11-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "4W4ZMC46EHE8XTTZ.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "ReadRequestUnits",
+        "pricePerUnit": {
+          "USD": "0.0000001250"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/current/us-east-1/index.json",
+    "sourceSha256": "b338d5462f179d7f8cd918ede9417a95126b2c653b2c7e8ff6072ce416aeafcd"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonEC2",
+    "meter": "vpc.nat-data",
+    "sku": "59S5R83GFPUAGVR5",
+    "productFamily": "NAT Gateway",
+    "attributes": {
+      "servicecode": "AmazonEC2",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "group": "NGW:NatGateway",
+      "groupDescription": "Charge for per GB data processed by NatGateways",
+      "usagetype": "NatGateway-Bytes",
+      "operation": "NatGateway",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Elastic Compute Cloud"
+    },
+    "offerVersion": "20261224172308",
+    "publicationDate": "2026-12-24T17:23:08Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "59S5R83GFPUAGVR5.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0450000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/us-east-1/index.json",
+    "sourceSha256": "869bcd9d66ab0f8c93f7581d4aeb7e49ced8800b41a3be983f400024f652c0f9"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonEC2",
+    "meter": "vpc.nat-hours",
+    "sku": "M2YSHUBETB3JX4M4",
+    "productFamily": "NAT Gateway",
+    "attributes": {
+      "servicecode": "AmazonEC2",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "group": "NGW:NatGateway",
+      "groupDescription": "Hourly charge for NAT Gateways",
+      "usagetype": "NatGateway-Hours",
+      "operation": "NatGateway",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Elastic Compute Cloud"
+    },
+    "offerVersion": "20261224172308",
+    "publicationDate": "2026-12-24T17:23:08Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "M2YSHUBETB3JX4M4.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Hrs",
+        "pricePerUnit": {
+          "USD": "0.0450000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/us-east-1/index.json",
+    "sourceSha256": "869bcd9d66ab0f8c93f7581d4aeb7e49ced8800b41a3be983f400024f652c0f9"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonEC2",
+    "meter": "network.inter-az",
+    "sku": "83K59X2AV5V696PA",
+    "productFamily": "Data Transfer",
+    "attributes": {
+      "servicecode": "AmazonEC2",
+      "transferType": "IntraRegion",
+      "fromLocation": "US East (N. Virginia)",
+      "fromLocationType": "AWS Region",
+      "toLocation": "US East (N. Virginia)",
+      "toLocationType": "AWS Region",
+      "usagetype": "DataTransfer-Regional-Bytes",
+      "operation": "",
+      "fromRegionCode": "us-east-1",
+      "servicename": "Amazon Elastic Compute Cloud",
+      "toRegionCode": "us-east-1"
+    },
+    "offerVersion": "20261224172308",
+    "publicationDate": "2026-12-24T17:23:08Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "83K59X2AV5V696PA.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0100000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/us-east-1/index.json",
+    "sourceSha256": "869bcd9d66ab0f8c93f7581d4aeb7e49ced8800b41a3be983f400024f652c0f9"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonRDS",
+    "meter": "rds.postgres-instance",
+    "sku": "9HPEGXQTDDGH53C9",
+    "productFamily": "Database Instance",
+    "attributes": {
+      "servicecode": "AmazonRDS",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "instanceType": "db.t4g.micro",
+      "currentGeneration": "Yes",
+      "instanceFamily": "General purpose",
+      "vcpu": "2",
+      "physicalProcessor": "AWS Graviton2",
+      "memory": "1 GiB",
+      "storage": "EBS Only",
+      "networkPerformance": "Up to 5 Gigabit",
+      "processorArchitecture": "64-bit",
+      "engineCode": "14",
+      "databaseEngine": "PostgreSQL",
+      "licenseModel": "No license required",
+      "deploymentOption": "Single-AZ",
+      "usagetype": "InstanceUsage:db.t4g.micro",
+      "operation": "CreateDBInstance:0014",
+      "instanceTypeFamily": "T4G",
+      "normalizationSizeFactor": "0.5",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Relational Database Service",
+      "unbundledLicensing": "FALSE"
+    },
+    "offerVersion": "20261218175724",
+    "publicationDate": "2026-12-18T17:57:24Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "9HPEGXQTDDGH53C9.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Hrs",
+        "pricePerUnit": {
+          "USD": "0.0160000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.json",
+    "sourceSha256": "de76d0b976bc9d7963eae85af5eea294e04c6ced5c418dfccd379f87449b02ab"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonRDS",
+    "meter": "rds.backup",
+    "sku": "6W8ECRFVDATCER7J",
+    "productFamily": "Storage Snapshot",
+    "attributes": {
+      "servicecode": "AmazonRDS",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "storageMedia": "AmazonS3",
+      "engineCode": "14",
+      "databaseEngine": "PostgreSQL",
+      "deploymentOption": "Single-AZ",
+      "usagetype": "RDS:ChargedBackupUsage",
+      "operation": "CreateDBInstance:0014",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Relational Database Service"
+    },
+    "offerVersion": "20261218175724",
+    "publicationDate": "2026-12-18T17:57:24Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "6W8ECRFVDATCER7J.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.0950000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.json",
+    "sourceSha256": "de76d0b976bc9d7963eae85af5eea294e04c6ced5c418dfccd379f87449b02ab"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonRDS",
+    "meter": "rds.storage",
+    "sku": "G2TQUMAQNSQ7H65X",
+    "productFamily": "Database Storage",
+    "attributes": {
+      "servicecode": "AmazonRDS",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "storageMedia": "SSD",
+      "volumeType": "General Purpose",
+      "minVolumeSize": "5 GB",
+      "maxVolumeSize": "16 TB",
+      "engineCode": "14",
+      "databaseEngine": "PostgreSQL",
+      "deploymentOption": "Single-AZ",
+      "usagetype": "RDS:GP2-Storage",
+      "operation": "CreateDBInstance:0014",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Relational Database Service"
+    },
+    "offerVersion": "20261218175724",
+    "publicationDate": "2026-12-18T17:57:24Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "G2TQUMAQNSQ7H65X.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.1150000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.json",
+    "sourceSha256": "de76d0b976bc9d7963eae85af5eea294e04c6ced5c418dfccd379f87449b02ab"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonRDS",
+    "meter": "rds.storage",
+    "sku": "J7S7KD4WFDNQWKNX",
+    "productFamily": "Database Storage",
+    "attributes": {
+      "servicecode": "AmazonRDS",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "storageMedia": "SSD",
+      "volumeType": "General Purpose-GP3",
+      "minVolumeSize": "5 GB",
+      "maxVolumeSize": "16 TB",
+      "engineCode": "14",
+      "databaseEngine": "PostgreSQL",
+      "deploymentOption": "Multi-AZ",
+      "usagetype": "RDS:Multi-AZ-GP3-Storage",
+      "operation": "CreateDBInstance:0014",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Relational Database Service"
+    },
+    "offerVersion": "20261218175724",
+    "publicationDate": "2026-12-18T17:57:24Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "J7S7KD4WFDNQWKNX.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.2300000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.json",
+    "sourceSha256": "de76d0b976bc9d7963eae85af5eea294e04c6ced5c418dfccd379f87449b02ab"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonRDS",
+    "meter": "rds.storage",
+    "sku": "KYVYY29G957PKY3B",
+    "productFamily": "Database Storage",
+    "attributes": {
+      "servicecode": "AmazonRDS",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "storageMedia": "SSD",
+      "volumeType": "General Purpose-GP3",
+      "minVolumeSize": "5 GB",
+      "maxVolumeSize": "16 TB",
+      "engineCode": "14",
+      "databaseEngine": "PostgreSQL",
+      "deploymentOption": "Single-AZ",
+      "usagetype": "RDS:GP3-Storage",
+      "operation": "CreateDBInstance:0014",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Relational Database Service"
+    },
+    "offerVersion": "20261218175724",
+    "publicationDate": "2026-12-18T17:57:24Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "KYVYY29G957PKY3B.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.1150000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.json",
+    "sourceSha256": "de76d0b976bc9d7963eae85af5eea294e04c6ced5c418dfccd379f87449b02ab"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonRDS",
+    "meter": "rds.storage",
+    "sku": "Z9Q8SM928PDNNACV",
+    "productFamily": "Database Storage",
+    "attributes": {
+      "servicecode": "AmazonRDS",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "storageMedia": "SSD",
+      "volumeType": "General Purpose",
+      "minVolumeSize": "5 GB",
+      "maxVolumeSize": "16 TB",
+      "engineCode": "14",
+      "databaseEngine": "PostgreSQL",
+      "deploymentOption": "Multi-AZ",
+      "usagetype": "RDS:Multi-AZ-GP2-Storage",
+      "operation": "CreateDBInstance:0014",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Relational Database Service"
+    },
+    "offerVersion": "20261218175724",
+    "publicationDate": "2026-12-18T17:57:24Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "Z9Q8SM928PDNNACV.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.2300000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.json",
+    "sourceSha256": "de76d0b976bc9d7963eae85af5eea294e04c6ced5c418dfccd379f87449b02ab"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonRDS",
+    "meter": "rds.postgres-instance",
+    "sku": "RGZ43Q28J3F87JYA",
+    "productFamily": "Database Instance",
+    "attributes": {
+      "servicecode": "AmazonRDS",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "instanceType": "db.t4g.micro",
+      "currentGeneration": "Yes",
+      "instanceFamily": "General purpose",
+      "vcpu": "2",
+      "physicalProcessor": "AWS Graviton2",
+      "memory": "1 GiB",
+      "storage": "EBS Only",
+      "networkPerformance": "Up to 5 Gigabit",
+      "processorArchitecture": "64-bit",
+      "engineCode": "14",
+      "databaseEngine": "PostgreSQL",
+      "licenseModel": "No license required",
+      "deploymentOption": "Multi-AZ",
+      "usagetype": "Multi-AZUsage:db.t4g.micro",
+      "operation": "CreateDBInstance:0014",
+      "instanceTypeFamily": "T4G",
+      "normalizationSizeFactor": "1",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Relational Database Service",
+      "unbundledLicensing": "FALSE"
+    },
+    "offerVersion": "20261218175724",
+    "publicationDate": "2026-12-18T17:57:24Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "RGZ43Q28J3F87JYA.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Hrs",
+        "pricePerUnit": {
+          "USD": "0.0320000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.json",
+    "sourceSha256": "de76d0b976bc9d7963eae85af5eea294e04c6ced5c418dfccd379f87449b02ab"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonSNS",
+    "meter": "sns.delivery",
+    "sku": "CT2KS3UK2VVZNU7J",
+    "productFamily": "Message Delivery",
+    "attributes": {
+      "servicecode": "AmazonSNS",
+      "description": "Charged for each 64KB chunk of published data",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "endpointType": "AWS Lambda",
+      "usagetype": "DeliveryAttempts-LAMBDA",
+      "operation": "",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Simple Notification Service"
+    },
+    "offerVersion": "20261215164132",
+    "publicationDate": "2026-12-15T16:41:32Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "CT2KS3UK2VVZNU7J.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Notifications",
+        "pricePerUnit": {
+          "USD": "0.0000000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSNS/current/us-east-1/index.json",
+    "sourceSha256": "c53f41f9528da0679b5060bdfdfa58bbfb7a61c291df372c00f673a7001dbd27"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonSNS",
+    "meter": "sns.standard-publish",
+    "sku": "QDX8G2WMY9NPXXPG",
+    "productFamily": "API Request",
+    "attributes": {
+      "servicecode": "AmazonSNS",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "group": "SNS-Requests-Tier1",
+      "groupDescription": "Amazon SNS API Requests",
+      "usagetype": "Requests-Tier1",
+      "operation": "",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Simple Notification Service"
+    },
+    "offerVersion": "20261215164132",
+    "publicationDate": "2026-12-15T16:41:32Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "QDX8G2WMY9NPXXPG.JRTCKXETXF.SB2VSFF4TP",
+        "beginRange": "0",
+        "endRange": "1000000",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000000000"
+        }
+      },
+      {
+        "rateCode": "QDX8G2WMY9NPXXPG.JRTCKXETXF.VNJQCFJPS4",
+        "beginRange": "1000000",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000005000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSNS/current/us-east-1/index.json",
+    "sourceSha256": "c53f41f9528da0679b5060bdfdfa58bbfb7a61c291df372c00f673a7001dbd27"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonSNS",
+    "meter": "sns.delivery",
+    "sku": "RN6V7ZMAAKU36Y77",
+    "productFamily": "Message Delivery",
+    "attributes": {
+      "servicecode": "AmazonSNS",
+      "description": "Charged for each 64KB chunk of published data",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "endpointType": "Amazon SQS",
+      "usagetype": "DeliveryAttempts-SQS",
+      "operation": "",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Simple Notification Service"
+    },
+    "offerVersion": "20261215164132",
+    "publicationDate": "2026-12-15T16:41:32Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "RN6V7ZMAAKU36Y77.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Notifications",
+        "pricePerUnit": {
+          "USD": "0.0000000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSNS/current/us-east-1/index.json",
+    "sourceSha256": "c53f41f9528da0679b5060bdfdfa58bbfb7a61c291df372c00f673a7001dbd27"
+  },
+  {
+    "region": "us-east-1",
+    "serviceCode": "AmazonVPC",
+    "meter": "vpc.public-ipv4",
+    "sku": "4GQUNXTFWVSGPUZK",
+    "productFamily": null,
+    "attributes": {
+      "servicecode": "AmazonVPC",
+      "location": "US East (N. Virginia)",
+      "locationType": "AWS Region",
+      "group": "VPCPublicIPv4Address",
+      "groupDescription": "Hourly charge for In-use Public IPv4 Addresses",
+      "usagetype": "USE1-PublicIPv4:InUseAddress",
+      "operation": "",
+      "regionCode": "us-east-1",
+      "servicename": "Amazon Virtual Private Cloud"
+    },
+    "offerVersion": "20261214171413",
+    "publicationDate": "2026-12-14T17:14:13Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "4GQUNXTFWVSGPUZK.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Hrs",
+        "pricePerUnit": {
+          "USD": "0.0050000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/current/us-east-1/index.json",
+    "sourceSha256": "6d475618d1d917805351a9ddb5cce9df2f3bf6da796ddbf99c8e597555dcdb85"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AWSDataTransfer",
+    "meter": "network.internet-egress",
+    "sku": "SDHP4R7WGBVJPQPY",
+    "productFamily": "Data Transfer",
+    "attributes": {
+      "servicecode": "AWSDataTransfer",
+      "transferType": "AWS Outbound",
+      "fromLocation": "Asia Pacific (Singapore)",
+      "fromLocationType": "AWS Region",
+      "toLocation": "External",
+      "toLocationType": "Other",
+      "usagetype": "APS1-DataTransfer-Out-Bytes",
+      "operation": "",
+      "fromRegionCode": "ap-southeast-1",
+      "servicename": "AWS Data Transfer",
+      "toRegionCode": ""
+    },
+    "offerVersion": "20261216201215",
+    "publicationDate": "2026-12-16T20:12:15Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "SDHP4R7WGBVJPQPY.JRTCKXETXF.Q3Z75P77EN",
+        "beginRange": "0",
+        "endRange": "10240",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.1200000000"
+        }
+      },
+      {
+        "rateCode": "SDHP4R7WGBVJPQPY.JRTCKXETXF.VF6T3GAUKQ",
+        "beginRange": "10240",
+        "endRange": "51200",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0850000000"
+        }
+      },
+      {
+        "rateCode": "SDHP4R7WGBVJPQPY.JRTCKXETXF.N9EW5UVVPA",
+        "beginRange": "51200",
+        "endRange": "153600",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0820000000"
+        }
+      },
+      {
+        "rateCode": "SDHP4R7WGBVJPQPY.JRTCKXETXF.GPHXDESFBB",
+        "beginRange": "153600",
+        "endRange": "Inf",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0800000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/ap-southeast-1/index.json",
+    "sourceSha256": "d5470782a424a1cada7fe3d122f287cca129a403fa28804f859781ba32bb3782"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AWSELB",
+    "meter": "alb.lcu",
+    "sku": "45KY3J5YX2QM6KS7",
+    "productFamily": "Load Balancer-Application",
+    "attributes": {
+      "servicecode": "AWSELB",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "group": "ELB:Balancing",
+      "groupDescription": "Used Application Load Balancer capacity units-hr",
+      "usagetype": "APS1-LCUUsage",
+      "operation": "LoadBalancing:Application",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Elastic Load Balancing"
+    },
+    "offerVersion": "20261210175411",
+    "publicationDate": "2026-12-10T17:54:11Z",
+    "effectiveDate": "2026-11-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "45KY3J5YX2QM6KS7.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "LCU-Hrs",
+        "pricePerUnit": {
+          "USD": "0.0080000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/current/ap-southeast-1/index.json",
+    "sourceSha256": "b31c5cc531736d36ecd0fe84cae1b4cfe9aee5ff9fc584c4520a069418feacd7"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AWSELB",
+    "meter": "alb.hours",
+    "sku": "UXD3JNG6UAM79CW6",
+    "productFamily": "Load Balancer-Application",
+    "attributes": {
+      "servicecode": "AWSELB",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "group": "ELB:Balancing",
+      "groupDescription": "LoadBalancer hourly usage by Application Load Balancer",
+      "usagetype": "APS1-LoadBalancerUsage",
+      "operation": "LoadBalancing:Application",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Elastic Load Balancing"
+    },
+    "offerVersion": "20261210175411",
+    "publicationDate": "2026-12-10T17:54:11Z",
+    "effectiveDate": "2026-11-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "UXD3JNG6UAM79CW6.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Hrs",
+        "pricePerUnit": {
+          "USD": "0.0252000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/current/ap-southeast-1/index.json",
+    "sourceSha256": "b31c5cc531736d36ecd0fe84cae1b4cfe9aee5ff9fc584c4520a069418feacd7"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AWSQueueService",
+    "meter": "sqs.standard-requests",
+    "sku": "PVF7MDBNRK7V9S5H",
+    "productFamily": "API Request",
+    "attributes": {
+      "servicecode": "AWSQueueService",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "group": "SQS-APIRequest-Tier1",
+      "groupDescription": "Amazon SQS Requests",
+      "usagetype": "APS1-Requests-Tier1",
+      "operation": "",
+      "messageDeliveryFrequency": "At Least Once",
+      "messageDeliveryOrder": "Not Guaranteed",
+      "queueType": "Standard",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Simple Queue Service"
+    },
+    "offerVersion": "20261210175425",
+    "publicationDate": "2026-12-10T17:54:25Z",
+    "effectiveDate": "2026-11-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "PVF7MDBNRK7V9S5H.JRTCKXETXF.VXGXCWQKTY",
+        "beginRange": "0",
+        "endRange": "100000000000",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000004000"
+        }
+      },
+      {
+        "rateCode": "PVF7MDBNRK7V9S5H.JRTCKXETXF.9JVYQWEJJY",
+        "beginRange": "100000000000",
+        "endRange": "200000000000",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000003500"
+        }
+      },
+      {
+        "rateCode": "PVF7MDBNRK7V9S5H.JRTCKXETXF.27HCEGFCXT",
+        "beginRange": "200000000000",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000003200"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSQueueService/current/ap-southeast-1/index.json",
+    "sourceSha256": "a5e0d394267ee235bf4f8db0f3883b923c5106cadcd83383c84f204cda39f306"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonApiGateway",
+    "meter": "apigw.http-requests",
+    "sku": "HTX6VZU3YCMMNRM5",
+    "productFamily": "API Calls",
+    "attributes": {
+      "servicecode": "AmazonApiGateway",
+      "description": "HTTP API Requests",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "usagetype": "APS1-ApiGatewayHttpRequest",
+      "operation": "ApiGatewayHttpApi",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon API Gateway"
+    },
+    "offerVersion": "20261210175445",
+    "publicationDate": "2026-12-10T17:54:45Z",
+    "effectiveDate": "2026-11-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "HTX6VZU3YCMMNRM5.JRTCKXETXF.9NXBCPDZYR",
+        "beginRange": "0",
+        "endRange": "300000000",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000012500"
+        }
+      },
+      {
+        "rateCode": "HTX6VZU3YCMMNRM5.JRTCKXETXF.Y5DREYKEMT",
+        "beginRange": "300000000",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000011300"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonApiGateway/current/ap-southeast-1/index.json",
+    "sourceSha256": "d52f652c0141444012779854dcebec05fdfb0a2a8c9318e9b4a688d7f2f13d27"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonDynamoDB",
+    "meter": "dynamodb.write",
+    "sku": "PZTVP859DVDCGT8X",
+    "productFamily": "Amazon DynamoDB PayPerRequest Throughput",
+    "attributes": {
+      "servicecode": "AmazonDynamoDB",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "group": "DDB-WriteUnits",
+      "groupDescription": "DynamoDB PayPerRequest Write Request Units",
+      "usagetype": "APS1-WriteRequestUnits",
+      "operation": "PayPerRequestThroughput",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon DynamoDB"
+    },
+    "offerVersion": "20261210175451",
+    "publicationDate": "2026-12-10T17:54:51Z",
+    "effectiveDate": "2026-11-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "PZTVP859DVDCGT8X.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "WriteRequestUnits",
+        "pricePerUnit": {
+          "USD": "0.0000007100"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/current/ap-southeast-1/index.json",
+    "sourceSha256": "928fa67653a528da2079db21627b62564cb8d7f9ddeb7691c51f91684be7efe4"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonDynamoDB",
+    "meter": "dynamodb.read",
+    "sku": "XF4WN9CQUFPSY9SQ",
+    "productFamily": "Amazon DynamoDB PayPerRequest Throughput",
+    "attributes": {
+      "servicecode": "AmazonDynamoDB",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "group": "DDB-ReadUnits",
+      "groupDescription": "DynamoDB PayPerRequest Read Request Units",
+      "usagetype": "APS1-ReadRequestUnits",
+      "operation": "PayPerRequestThroughput",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon DynamoDB"
+    },
+    "offerVersion": "20261210175451",
+    "publicationDate": "2026-12-10T17:54:51Z",
+    "effectiveDate": "2026-11-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "XF4WN9CQUFPSY9SQ.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "ReadRequestUnits",
+        "pricePerUnit": {
+          "USD": "0.0000001425"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/current/ap-southeast-1/index.json",
+    "sourceSha256": "928fa67653a528da2079db21627b62564cb8d7f9ddeb7691c51f91684be7efe4"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonDynamoDB",
+    "meter": "dynamodb.storage",
+    "sku": "YCMS8QPJ7DRVHAXD",
+    "productFamily": "Database Storage",
+    "attributes": {
+      "servicecode": "AmazonDynamoDB",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "volumeType": "Amazon DynamoDB - Indexed DataStore",
+      "usagetype": "APS1-TimedStorage-ByteHrs",
+      "operation": "",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon DynamoDB"
+    },
+    "offerVersion": "20261210175451",
+    "publicationDate": "2026-12-10T17:54:51Z",
+    "effectiveDate": "2026-11-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "YCMS8QPJ7DRVHAXD.JRTCKXETXF.G2A93NZ7DT",
+        "beginRange": "0",
+        "endRange": "25",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.0000000000"
+        }
+      },
+      {
+        "rateCode": "YCMS8QPJ7DRVHAXD.JRTCKXETXF.VYAP54KATQ",
+        "beginRange": "25",
+        "endRange": "Inf",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.2850000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/current/ap-southeast-1/index.json",
+    "sourceSha256": "928fa67653a528da2079db21627b62564cb8d7f9ddeb7691c51f91684be7efe4"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonEC2",
+    "meter": "network.inter-az",
+    "sku": "2V9AQD6BJZGREWCD",
+    "productFamily": "Data Transfer",
+    "attributes": {
+      "servicecode": "AmazonEC2",
+      "transferType": "IntraRegion",
+      "fromLocation": "Asia Pacific (Singapore)",
+      "fromLocationType": "AWS Region",
+      "toLocation": "Asia Pacific (Singapore)",
+      "toLocationType": "AWS Region",
+      "usagetype": "APS1-DataTransfer-Regional-Bytes",
+      "operation": "",
+      "fromRegionCode": "ap-southeast-1",
+      "servicename": "Amazon Elastic Compute Cloud",
+      "toRegionCode": "ap-southeast-1"
+    },
+    "offerVersion": "20261224172308",
+    "publicationDate": "2026-12-24T17:23:08Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "2V9AQD6BJZGREWCD.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0100000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/ap-southeast-1/index.json",
+    "sourceSha256": "7c39b670c5104b5d165cc690ce585240aab3d0a387dec1eb98563d6d2703ffbc"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonEC2",
+    "meter": "vpc.nat-data",
+    "sku": "E9U985ZGMWKXKT47",
+    "productFamily": "NAT Gateway",
+    "attributes": {
+      "servicecode": "AmazonEC2",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "group": "NGW:NatGateway",
+      "groupDescription": "Charge for per GB data processed by NatGateways",
+      "usagetype": "APS1-NatGateway-Bytes",
+      "operation": "NatGateway",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Elastic Compute Cloud"
+    },
+    "offerVersion": "20261224172308",
+    "publicationDate": "2026-12-24T17:23:08Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "E9U985ZGMWKXKT47.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GB",
+        "pricePerUnit": {
+          "USD": "0.0590000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/ap-southeast-1/index.json",
+    "sourceSha256": "7c39b670c5104b5d165cc690ce585240aab3d0a387dec1eb98563d6d2703ffbc"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonEC2",
+    "meter": "vpc.nat-hours",
+    "sku": "98TA3WPUP3A4AH4Y",
+    "productFamily": "NAT Gateway",
+    "attributes": {
+      "servicecode": "AmazonEC2",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "group": "NGW:NatGateway",
+      "groupDescription": "Hourly charge for NAT Gateways",
+      "usagetype": "APS1-NatGateway-Hours",
+      "operation": "NatGateway",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Elastic Compute Cloud"
+    },
+    "offerVersion": "20261224172308",
+    "publicationDate": "2026-12-24T17:23:08Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "98TA3WPUP3A4AH4Y.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Hrs",
+        "pricePerUnit": {
+          "USD": "0.0590000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/ap-southeast-1/index.json",
+    "sourceSha256": "7c39b670c5104b5d165cc690ce585240aab3d0a387dec1eb98563d6d2703ffbc"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonRDS",
+    "meter": "rds.storage",
+    "sku": "3ZRDHXJFV49ZURKJ",
+    "productFamily": "Database Storage",
+    "attributes": {
+      "servicecode": "AmazonRDS",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "storageMedia": "SSD",
+      "volumeType": "General Purpose",
+      "minVolumeSize": "5 GB",
+      "maxVolumeSize": "16 TB",
+      "engineCode": "14",
+      "databaseEngine": "PostgreSQL",
+      "deploymentOption": "Single-AZ",
+      "usagetype": "APS1-RDS:GP2-Storage",
+      "operation": "CreateDBInstance:0014",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Relational Database Service"
+    },
+    "offerVersion": "20261218175724",
+    "publicationDate": "2026-12-18T17:57:24Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "3ZRDHXJFV49ZURKJ.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.1380000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-southeast-1/index.json",
+    "sourceSha256": "0a7a8aac8016a2afab253e1b6250994f192b5e3308cf605a3070cb5fa0e4d01d"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonRDS",
+    "meter": "rds.backup",
+    "sku": "9XF3U4K57MG3MUFQ",
+    "productFamily": "Storage Snapshot",
+    "attributes": {
+      "servicecode": "AmazonRDS",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "storageMedia": "AmazonS3",
+      "engineCode": "14",
+      "databaseEngine": "PostgreSQL",
+      "deploymentOption": "Single-AZ",
+      "usagetype": "APS1-RDS:ChargedBackupUsage",
+      "operation": "CreateDBInstance:0014",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Relational Database Service"
+    },
+    "offerVersion": "20261218175724",
+    "publicationDate": "2026-12-18T17:57:24Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "9XF3U4K57MG3MUFQ.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.0950000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-southeast-1/index.json",
+    "sourceSha256": "0a7a8aac8016a2afab253e1b6250994f192b5e3308cf605a3070cb5fa0e4d01d"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonRDS",
+    "meter": "rds.postgres-instance",
+    "sku": "BQ5T85JXP99J9D2J",
+    "productFamily": "Database Instance",
+    "attributes": {
+      "servicecode": "AmazonRDS",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "instanceType": "db.t4g.micro",
+      "currentGeneration": "Yes",
+      "instanceFamily": "General purpose",
+      "vcpu": "2",
+      "physicalProcessor": "AWS Graviton2",
+      "memory": "1 GiB",
+      "storage": "EBS Only",
+      "networkPerformance": "Up to 5 Gigabit",
+      "processorArchitecture": "64-bit",
+      "engineCode": "14",
+      "databaseEngine": "PostgreSQL",
+      "licenseModel": "No license required",
+      "deploymentOption": "Single-AZ",
+      "usagetype": "APS1-InstanceUsage:db.t4g.micro",
+      "operation": "CreateDBInstance:0014",
+      "instanceTypeFamily": "T4G",
+      "normalizationSizeFactor": "0.5",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Relational Database Service",
+      "unbundledLicensing": "FALSE"
+    },
+    "offerVersion": "20261218175724",
+    "publicationDate": "2026-12-18T17:57:24Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "BQ5T85JXP99J9D2J.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Hrs",
+        "pricePerUnit": {
+          "USD": "0.0250000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-southeast-1/index.json",
+    "sourceSha256": "0a7a8aac8016a2afab253e1b6250994f192b5e3308cf605a3070cb5fa0e4d01d"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonRDS",
+    "meter": "rds.storage",
+    "sku": "FXXDJWB23UZKQHCN",
+    "productFamily": "Database Storage",
+    "attributes": {
+      "servicecode": "AmazonRDS",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "storageMedia": "SSD",
+      "volumeType": "General Purpose-GP3",
+      "minVolumeSize": "5 GB",
+      "maxVolumeSize": "16 TB",
+      "engineCode": "14",
+      "databaseEngine": "PostgreSQL",
+      "deploymentOption": "Single-AZ",
+      "usagetype": "APS1-RDS:GP3-Storage",
+      "operation": "CreateDBInstance:0014",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Relational Database Service"
+    },
+    "offerVersion": "20261218175724",
+    "publicationDate": "2026-12-18T17:57:24Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "FXXDJWB23UZKQHCN.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.1380000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-southeast-1/index.json",
+    "sourceSha256": "0a7a8aac8016a2afab253e1b6250994f192b5e3308cf605a3070cb5fa0e4d01d"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonRDS",
+    "meter": "rds.postgres-instance",
+    "sku": "3YWGCUC3FR6GZ92A",
+    "productFamily": "Database Instance",
+    "attributes": {
+      "servicecode": "AmazonRDS",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "instanceType": "db.t4g.micro",
+      "currentGeneration": "Yes",
+      "instanceFamily": "General purpose",
+      "vcpu": "2",
+      "physicalProcessor": "AWS Graviton2",
+      "memory": "1 GiB",
+      "storage": "EBS Only",
+      "networkPerformance": "Up to 5 Gigabit",
+      "processorArchitecture": "64-bit",
+      "engineCode": "14",
+      "databaseEngine": "PostgreSQL",
+      "licenseModel": "No license required",
+      "deploymentOption": "Multi-AZ",
+      "usagetype": "APS1-Multi-AZUsage:db.t4g.micro",
+      "operation": "CreateDBInstance:0014",
+      "instanceTypeFamily": "T4G",
+      "normalizationSizeFactor": "1",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Relational Database Service",
+      "unbundledLicensing": "FALSE"
+    },
+    "offerVersion": "20261218175724",
+    "publicationDate": "2026-12-18T17:57:24Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "3YWGCUC3FR6GZ92A.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Hrs",
+        "pricePerUnit": {
+          "USD": "0.0510000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-southeast-1/index.json",
+    "sourceSha256": "0a7a8aac8016a2afab253e1b6250994f192b5e3308cf605a3070cb5fa0e4d01d"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonRDS",
+    "meter": "rds.storage",
+    "sku": "UESKB6X826V4Q3DX",
+    "productFamily": "Database Storage",
+    "attributes": {
+      "servicecode": "AmazonRDS",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "storageMedia": "SSD",
+      "volumeType": "General Purpose",
+      "minVolumeSize": "5 GB",
+      "maxVolumeSize": "16 TB",
+      "engineCode": "14",
+      "databaseEngine": "PostgreSQL",
+      "deploymentOption": "Multi-AZ",
+      "usagetype": "APS1-RDS:Multi-AZ-GP2-Storage",
+      "operation": "CreateDBInstance:0014",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Relational Database Service"
+    },
+    "offerVersion": "20261218175724",
+    "publicationDate": "2026-12-18T17:57:24Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "UESKB6X826V4Q3DX.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.2760000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-southeast-1/index.json",
+    "sourceSha256": "0a7a8aac8016a2afab253e1b6250994f192b5e3308cf605a3070cb5fa0e4d01d"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonRDS",
+    "meter": "rds.storage",
+    "sku": "BGF4DVRTWCBBXHUW",
+    "productFamily": "Database Storage",
+    "attributes": {
+      "servicecode": "AmazonRDS",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "storageMedia": "SSD",
+      "volumeType": "General Purpose-GP3",
+      "minVolumeSize": "5 GB",
+      "maxVolumeSize": "16 TB",
+      "engineCode": "14",
+      "databaseEngine": "PostgreSQL",
+      "deploymentOption": "Multi-AZ",
+      "usagetype": "APS1-RDS:Multi-AZ-GP3-Storage",
+      "operation": "CreateDBInstance:0014",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Relational Database Service"
+    },
+    "offerVersion": "20261218175724",
+    "publicationDate": "2026-12-18T17:57:24Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "BGF4DVRTWCBBXHUW.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "GB-Mo",
+        "pricePerUnit": {
+          "USD": "0.2760000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-southeast-1/index.json",
+    "sourceSha256": "0a7a8aac8016a2afab253e1b6250994f192b5e3308cf605a3070cb5fa0e4d01d"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonSNS",
+    "meter": "sns.delivery",
+    "sku": "YNDB9BX9J6R45P27",
+    "productFamily": "Message Delivery",
+    "attributes": {
+      "servicecode": "AmazonSNS",
+      "description": "Charged for each 64KB chunk of published data",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "endpointType": "Amazon SQS",
+      "usagetype": "APS1-DeliveryAttempts-SQS",
+      "operation": "",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Simple Notification Service"
+    },
+    "offerVersion": "20261215164132",
+    "publicationDate": "2026-12-15T16:41:32Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "YNDB9BX9J6R45P27.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Notifications",
+        "pricePerUnit": {
+          "USD": "0.0000000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSNS/current/ap-southeast-1/index.json",
+    "sourceSha256": "68e3933cfe9ff546bf24b7b68d71bb8091afa7a9259b1bb80a7e50697bd7a818"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonSNS",
+    "meter": "sns.delivery",
+    "sku": "VCV8WQ9SE93KFS2M",
+    "productFamily": "Message Delivery",
+    "attributes": {
+      "servicecode": "AmazonSNS",
+      "description": "Charged for each 64KB chunk of published data",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "endpointType": "AWS Lambda",
+      "usagetype": "APS1-DeliveryAttempts-LAMBDA",
+      "operation": "",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Simple Notification Service"
+    },
+    "offerVersion": "20261215164132",
+    "publicationDate": "2026-12-15T16:41:32Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "VCV8WQ9SE93KFS2M.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Notifications",
+        "pricePerUnit": {
+          "USD": "0.0000000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSNS/current/ap-southeast-1/index.json",
+    "sourceSha256": "68e3933cfe9ff546bf24b7b68d71bb8091afa7a9259b1bb80a7e50697bd7a818"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonSNS",
+    "meter": "sns.standard-publish",
+    "sku": "UNWF5P8PEVEH2AZ2",
+    "productFamily": "API Request",
+    "attributes": {
+      "servicecode": "AmazonSNS",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "group": "SNS-Requests-Tier1",
+      "groupDescription": "Amazon SNS API Requests",
+      "usagetype": "APS1-Requests-Tier1",
+      "operation": "",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Simple Notification Service"
+    },
+    "offerVersion": "20261215164132",
+    "publicationDate": "2026-12-15T16:41:32Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "UNWF5P8PEVEH2AZ2.JRTCKXETXF.SB2VSFF4TP",
+        "beginRange": "0",
+        "endRange": "1000000",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000000000"
+        }
+      },
+      {
+        "rateCode": "UNWF5P8PEVEH2AZ2.JRTCKXETXF.VNJQCFJPS4",
+        "beginRange": "1000000",
+        "endRange": "Inf",
+        "unit": "Requests",
+        "pricePerUnit": {
+          "USD": "0.0000005000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSNS/current/ap-southeast-1/index.json",
+    "sourceSha256": "68e3933cfe9ff546bf24b7b68d71bb8091afa7a9259b1bb80a7e50697bd7a818"
+  },
+  {
+    "region": "ap-southeast-1",
+    "serviceCode": "AmazonVPC",
+    "meter": "vpc.public-ipv4",
+    "sku": "C8D8VMQRDHMB9KRU",
+    "productFamily": null,
+    "attributes": {
+      "servicecode": "AmazonVPC",
+      "location": "Asia Pacific (Singapore)",
+      "locationType": "AWS Region",
+      "group": "VPCPublicIPv4Address",
+      "groupDescription": "Hourly charge for In-use Public IPv4 Addresses",
+      "usagetype": "APS1-PublicIPv4:InUseAddress",
+      "operation": "",
+      "regionCode": "ap-southeast-1",
+      "servicename": "Amazon Virtual Private Cloud"
+    },
+    "offerVersion": "20261214171413",
+    "publicationDate": "2026-12-14T17:14:13Z",
+    "effectiveDate": "2026-12-01T00:00:00Z",
+    "offerTermCode": "JRTCKXETXF",
+    "dimensions": [
+      {
+        "rateCode": "C8D8VMQRDHMB9KRU.JRTCKXETXF.6YS6EN2CT7",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "Hrs",
+        "pricePerUnit": {
+          "USD": "0.0050000000"
+        }
+      }
+    ],
+    "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/current/ap-southeast-1/index.json",
+    "sourceSha256": "acc6e33dd59762dbeefcef33caeacebddbf6a5b0cb33d8e7bf75d9d87ab69bdd"
   }
 ]

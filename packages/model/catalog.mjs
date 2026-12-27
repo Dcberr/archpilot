@@ -49,7 +49,7 @@ export const definitions = new Map([
   [securityGroup, definition({ IngressState: complete, IngressRules: array }, {}, [], [], 'vpc')],
   [internetGateway, definition({})],
   [natGateway, definition({ Count: count, ConnectivityType: oneOf('public', 'private') },
-    { operatingHours: hours, processedData: transfer }, ['Count', 'ConnectivityType'], ['operatingHours', 'processedData'], 'singleSubnet')],
+    { operatingHours: hours, processedData: transfer, publicIpv4Hours: hours }, ['Count', 'ConnectivityType'], ['operatingHours', 'processedData'], 'singleSubnet')],
   [instance, definition({
     InstanceType: pattern(/^[a-z][a-z0-9-]*\.[a-z0-9]+$/), Count: count, OperatingSystem: oneOf('Linux'), PublicIpv4Count: integer(0),
   }, { operatingHours: hours, publicIpv4Hours: hours }, ['InstanceType', 'Count', 'OperatingSystem'], ['operatingHours'], 'singleSubnet')],

@@ -15,6 +15,11 @@ import { useDraft } from './use-draft';
 import type { CatalogResource, Draft, Entity, Graph, Link, Point, ServiceCatalog, Version } from './types';
 
 type StudioProps = { project: { id: string; name: string }; initial: Draft; versions: Version[]; token: string; onBack: () => void };
+type CostResult = { revision: number; pricingSnapshotId: string; pricingPublicationOldest: string; knownMonthlySubtotal: string; annualProjection: string;
+  status: string; coverage: { priced: number; missing: number }; scope: string; byResource: Record<string,string>; byService: Record<string,string>;
+  items: { id: string; resourceId: string; meter: string; subtotal: string; sku: string; quantity: string; unit: string; source: string; effectiveDate: string; tiers: { rateCode: string; quantity: string; rate: string; subtotal: string }[] }[];
+  missing: { id: string; resourceId: string; meter: string; reason: string }[] };
+type ScenarioResult = { revision: number; pricingSnapshotId: string; scenarios: (CostResult & { trafficMultiplier: string; knownMonthlyDelta: string | null; scalingPolicy: string; changes: { id: string; meter: string; baselineQuantity: string | null; scenarioQuantity: string | null }[] })[] };
 type Tile = Node<{ label: string; type: string; icon: string; group: boolean }, 'tile'>;
 const nodeTypes = { tile: TileView };
 const canConnect = (connection: Connection | Edge) => Boolean(connection.source && connection.target && connection.source !== connection.target);
@@ -87,7 +92,9 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
   const [detail, setDetail] = useState<CatalogResource>();
-  const [estimate, setEstimate] = useState<{ revision: number; pricingSnapshotId: string; knownMonthlySubtotal: string; status: string; items: { resourceId: string; meter: string; subtotal: string; sku: string }[]; missing: { resourceId: string; meter: string; reason: string }[] }>();
+  const [estimate, setEstimate] = useState<CostResult>();
+  const [scenarios, setScenarios] = useState<ScenarioResult>();
+  const [estimating, setEstimating] = useState(false);
   const [history, setHistory] = useState(versions);
   const [error, setError] = useState('');
   const [linkSource, setLinkSource] = useState('');
@@ -382,16 +389,34 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
           </fieldset>
         </details>
         <WorkloadPanel graph={graph} active={active?.kind === 'resource' ? active : undefined} resource={definition} commit={commit} />
-        <details><summary>Chi phí EC2 / EBS</summary>
-          <button disabled={runtime.dirty || runtime.locked} onClick={() => {
-            void studioApi<NonNullable<typeof estimate>>('/projects/' + project.id + '/estimate-foundation', token)
-              .then(setEstimate).catch(reason => setError(String(reason)));
-          }}>Ước tính nền tảng</button>
+        <details><summary>Ước tính chi phí</summary>
+          <button disabled={runtime.dirty || runtime.locked || estimating} onClick={() => {
+            setEstimating(true);
+            void studioApi<CostResult>('/projects/' + project.id + '/cost-estimates', token, 'POST', {})
+              .then(value => { setEstimate(value); setScenarios(undefined); }).catch(reason => setError(String(reason))).finally(() => setEstimating(false));
+          }}>Tính chi phí</button>
+          {estimating && <p role="status">Đang tính…</p>}
           {estimate && <div>
-            <p>{estimate.status} · USD {estimate.knownMonthlySubtotal}{runtime.dirty || runtime.revision !== estimate.revision ? ' · dữ liệu cũ' : ''}</p>
-            <small>Snapshot giá {estimate.pricingSnapshotId.slice(0, 12)}</small>
-            <ul>{estimate.items.map(item => <li key={item.resourceId + item.meter}>{item.meter}: USD {item.subtotal} · {item.sku}</li>)}</ul>
-            <ul>{estimate.missing.map((item,index) => <li key={index}>{item.meter}: {item.reason}</li>)}</ul>
+            <p>{estimate.status} · {estimate.status === 'unavailable' ? 'Chưa đủ dữ liệu' : 'USD ' + estimate.knownMonthlySubtotal}{runtime.dirty || runtime.revision !== estimate.revision ? ' · dữ liệu cũ' : ''}</p>
+            {estimate.status !== 'unavailable' && <p>12 tháng · USD {estimate.annualProjection}</p>}
+            <small>Snapshot giá {estimate.pricingSnapshotId.slice(0, 12)} · {estimate.coverage.priced} meter có giá / {estimate.coverage.missing} chưa xác định</small>
+            <p>{estimate.scope}</p>
+            <small>Ngày công bố cũ nhất {estimate.pricingPublicationOldest.slice(0,10)}{Date.now() - Date.parse(estimate.pricingPublicationOldest) > 48*3600_000 ? ' · giá cần kiểm tra độ mới' : ''}</small>
+            <h4>Theo dịch vụ</h4><ul>{Object.entries(estimate.byService).map(([service,total]) => <li key={service}>{service} · USD {total}</li>)}</ul>
+            <h4>Theo resource</h4><ul>{Object.entries(estimate.byResource).map(([resource,total]) => <li key={resource}><button onClick={() => setSelected(resource)}>{getEntity(graph,resource)?.label ?? resource} · USD {total}</button></li>)}</ul>
+            <h4>Chi tiết giá</h4>{estimate.items.map(item => <details key={item.id}><summary>{item.meter} · USD {item.subtotal}</summary>
+              <p>{item.quantity} {item.unit} · SKU {item.sku}</p><small>{item.effectiveDate}</small>
+              <ul>{item.tiers.map(tier => <li key={tier.rateCode}>{tier.quantity} × USD {tier.rate} = {tier.subtotal}</li>)}</ul>
+              <a href={item.source} target="_blank" rel="noreferrer">AWS Price List</a></details>)}
+            <h4>Chưa xác định</h4><ul>{estimate.missing.map(item => <li key={item.id}><button onClick={() => { setSelected(item.resourceId); if (flow.getNode(item.resourceId)) void flow.fitView({nodes:[{id:item.resourceId}],duration:160}); }}>{item.meter} · {item.reason}</button></li>)}</ul>
+            <p>Giả định: chỉ tăng application requests và tính lại usage derived. Usage khai báo trực tiếp và capacity giữ cố định; LCU chưa có công thức sẽ chưa xác định.</p>
+            <button disabled={estimating || runtime.dirty || runtime.locked || runtime.revision !== estimate.revision} onClick={() => {
+              setEstimating(true);
+              void studioApi<ScenarioResult>('/projects/' + project.id + '/cost-estimates/scenarios',token,'POST',{pricingSnapshotId:estimate.pricingSnapshotId})
+                .then(setScenarios).catch(reason => setError(String(reason))).finally(() => setEstimating(false));
+            }}>So sánh 1× / 2× / 5×</button>
+            {scenarios && <div><h4>Kịch bản{runtime.dirty || runtime.revision !== scenarios.revision ? ' · dữ liệu cũ' : ''}</h4>
+              <ul>{scenarios.scenarios.map(item => <li key={item.trafficMultiplier}>{item.trafficMultiplier}× · USD {item.knownMonthlySubtotal} · {item.status} · Δ {item.knownMonthlyDelta === null ? 'Không cùng coverage' : 'USD ' + item.knownMonthlyDelta}{item.changes.length > 0 && <details><summary>Thay đổi usage</summary><ul>{item.changes.map(change => <li key={change.id}>{change.meter} · {change.baselineQuantity ?? 'Unknown'} → {change.scenarioQuantity ?? 'Unknown'}</li>)}</ul></details>}</li>)}</ul></div>}
           </div>}
         </details>
         <details open={runtime.status === 'invalid' ? true : undefined}><summary>Validation ({runtime.issues.length}){runtime.dirty ? ' · đang chỉnh' : ''}</summary>
