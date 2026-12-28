@@ -1,3 +1,4 @@
+import { canvasMetrics } from '../design-system/canvas-metrics';
 import ELK, { type ElkNode } from 'elkjs/lib/elk.bundled.js';
 import { entities, groupType, parentOf } from './graph';
 import type { Bounds, Entity, Graph } from './types';
@@ -25,8 +26,8 @@ export async function arrange(graph: Graph) {
         'elk.algorithm': 'layered', 'elk.direction': 'RIGHT', 'elk.spacing.nodeNode': '40',
         'elk.layered.spacing.nodeNodeBetweenLayers': '65', 'elk.padding': '[top=48,left=24,bottom=28,right=24]',
       },
-      children: members.map(item => ({ id: item.id, width: layout[item.id]?.width ?? (groupType(item) ? 220 : 158),
-        height: layout[item.id]?.height ?? (groupType(item) ? 130 : 62) })),
+      children: members.map(item => ({ id: item.id, width: layout[item.id]?.width ?? (groupType(item) ? canvasMetrics.layoutGroupMinWidth : canvasMetrics.nodeWidth),
+        height: layout[item.id]?.height ?? (groupType(item) ? canvasMetrics.layoutGroupMinHeight : canvasMetrics.nodeHeight) })),
       edges: edges.map(item => ({ id: item.id, sources: [item.sourceId], targets: [item.targetId] })),
     });
     for (const child of result.children ?? []) {

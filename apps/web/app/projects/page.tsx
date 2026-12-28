@@ -1,6 +1,11 @@
 'use client';
 
+import { Select } from '../design-system/select';
+
 import dynamic from 'next/dynamic';
+import { ActionDialog, type DialogAction } from '../design-system/action-dialog';
+import { Button } from '../design-system/components';
+import { ThemeToggle } from '../design-system/theme';
 import type { Template } from '@archpilot/model';
 import type { Draft as StudioDraft } from '../studio/types';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -27,6 +32,7 @@ export default function Projects() {
   const [graph, setGraph] = useState('');
   const [versions, setVersions] = useState<Version[]>([]);
   const [error, setError] = useState('');
+  const [dialog, setDialog] = useState<DialogAction>();
   const [busy, setBusy] = useState(false);
   const transaction = useRef(false);
   const retry = useRef<{ path: string; method: string; payload: string; key: string } | undefined>(undefined);
@@ -142,6 +148,7 @@ export default function Projects() {
     }} />;
   return <main>
     <header><div><strong>ArchPilot</strong><h1>Project kiến trúc</h1></div>
+      <div className="row"><ThemeToggle />
       {token && <button onClick={() => {
         setToken(''); setItems([]); setProject(undefined); setDraft(undefined); setGraph(''); setVersions([]);
         setQuery(''); setCursor(null); setError(''); retry.current = undefined;
@@ -151,6 +158,7 @@ export default function Projects() {
           }));
         }
       }} disabled={busy}>Đăng xuất</button>}
+      </div>
     </header>
     {error && <p role="alert" className="error">{error}</p>}
     {!token && <section aria-label="Đăng nhập">
@@ -164,18 +172,18 @@ export default function Projects() {
       <section><h2>Project của bạn</h2>
         <form onSubmit={create} className="stack">
           <label>Tên project<input name="name" required maxLength={120} /></label>
-          <label>AWS Region<select name="region" defaultValue="ap-southeast-1">
+          <label>AWS Region<Select name="region" defaultValue="ap-southeast-1">
             <option value="ap-southeast-1">Singapore</option><option value="us-east-1">N. Virginia</option>
-          </select></label>
-          <label>Kiến trúc mẫu<select value={template} onChange={event => setTemplate(event.target.value)}>
+          </Select></label>
+          <label>Kiến trúc mẫu<Select value={template} onValueChange={next => setTemplate(next)}>
             <option value="">Project trống</option>
             {templates.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-          </select></label>
+          </Select></label>
           {templates.filter(item => item.id === template).map(item => <div key={item.id} className="template-preview">
             <strong>{item.flow}</strong><p>Catalog {item.snapshot.catalogVersion} · v{item.version}</p>
             <ul>{item.assumptions.map(value => <li key={value}>{value}</li>)}</ul>
           </div>)}
-          <button disabled={busy}>Tạo project</button>
+          <Button variant="primary" disabled={busy}>Tạo project</Button>
         </form>
         <form className="row search" onSubmit={event => { event.preventDefault(); run(() => refresh()); }}>
           <input aria-label="Tìm project" value={query} onChange={event => setQuery(event.target.value)} placeholder="Tìm theo tên" />
@@ -188,25 +196,27 @@ export default function Projects() {
       </section>
       {project && draft && <section>
         <h2>{project.name}</h2>
-        <button disabled={busy || graph !== JSON.stringify(draft.snapshot, null, 2)} onClick={() => setStudio(true)}>Mở Architecture Studio</button>
+        <Button variant="primary" disabled={busy || graph !== JSON.stringify(draft.snapshot, null, 2)} onClick={() => setStudio(true)}>Mở Architecture Studio</Button>
         <p>{project.region} · Revision {draft.revision}</p>
         <div className="row">
-          <button disabled={busy} onClick={() => {
-            const name = prompt('Tên project mới', project.name);
-            if (name?.trim()) run(async () => { setProject(await request(base, token, 'PATCH', { name })); await refresh(); });
-          }}>Đổi tên</button>
-          <button disabled={busy} onClick={() => {
-            if (confirm('Xoá project ' + project.name + '?')) run(async () => {
+          <Button disabled={busy} onClick={() => setDialog({
+            title:'Đổi tên project',confirmLabel:'Lưu tên',
+            field:{label:'Tên project mới',defaultValue:project.name,maxLength:120},
+            onConfirm:name => run(async () => { setProject(await request(base, token, 'PATCH', { name })); await refresh(); }),
+          })}>Đổi tên</Button>
+          <Button variant="danger" disabled={busy} onClick={() => setDialog({
+            title:'Xoá project',description:'Xoá project ' + project.name + '?',confirmLabel:'Xoá project',danger:true,
+            onConfirm:() => run(async () => {
               await request(base, token, 'DELETE'); setProject(undefined); setDraft(undefined); setGraph(''); await refresh();
-            });
-          }}>Xoá</button>
-          <button disabled={busy} onClick={() => {
-            if (graph === JSON.stringify(draft.snapshot, null, 2) || confirm('Tải lại sẽ bỏ phần JSON đang sửa. Tiếp tục?')) {
-              run(() => open(project));
-            }
-          }}>Tải lại draft</button>
+            }),
+          })}>Xoá</Button>
+          <Button disabled={busy} onClick={() => {
+            if (graph === JSON.stringify(draft.snapshot, null, 2)) run(() => open(project));
+            else setDialog({title:'Tải lại bản nháp',description:'Các chỉnh sửa JSON chưa lưu sẽ bị bỏ.',
+              confirmLabel:'Tải lại',danger:true,onConfirm:() => run(() => open(project))});
+          }}>Tải lại draft</Button>
         </div>
-        <label>Architecture JSON<textarea value={graph} onChange={event => setGraph(event.target.value)} spellCheck={false} /></label>
+        <label>Architecture JSON<textarea className="ap-code" value={graph} onChange={event => setGraph(event.target.value)} spellCheck={false} /></label>
         <button disabled={busy} onClick={() => run(() => changeDraft(base + '/draft', 'PUT', { expectedRevision: draft.revision, snapshot: JSON.parse(graph) }))}>Lưu draft</button>
         <h3>Phiên bản đã lưu</h3>
         <form className="row" onSubmit={event => {
@@ -223,14 +233,14 @@ export default function Projects() {
         </form>
         <ul>{versions.map(version => <li key={version.id} className="row">
           <span>{version.name} · R{version.revision}</span>
-          <button disabled={busy} onClick={() => {
-            if (confirm('Khôi phục phiên bản ' + version.name + ' thành draft mới?')) {
-              run(() => changeDraft(base + '/versions/' + version.id + '/restore', 'POST', { expectedRevision: draft.revision }));
-            }
-          }}>Khôi phục</button>
+          <Button disabled={busy} onClick={() => setDialog({
+            title:'Khôi phục phiên bản',description:'Dùng ' + version.name + ' làm bản nháp mới.',confirmLabel:'Khôi phục',
+            onConfirm:() => run(() => changeDraft(base + '/versions/' + version.id + '/restore', 'POST', { expectedRevision: draft.revision })),
+          })}>Khôi phục</Button>
         </li>)}</ul>
       </section>}
     </div>}
+    {dialog && <ActionDialog action={dialog} onDismiss={() => setDialog(undefined)} />}
   </main>;
 }
 

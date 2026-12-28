@@ -20,7 +20,8 @@
     "smoke:providers": "node --env-file-if-exists=.env scripts/providers.mjs",
     "floci:seed": "node --env-file-if-exists=.env scripts/floci-seed.mjs",
     "data:publish": "node --env-file-if-exists=.env scripts/publish-data.mjs",
-    "data:refresh": "bash scripts/refresh-data.sh"
+    "data:refresh": "bash scripts/refresh-data.sh",
+    "test:design": "node tests/design-foundation.mjs"
   },
   "devDependencies": {
     "eslint": "9.39.1",

@@ -1,5 +1,7 @@
 'use client';
 
+import { Select } from '../design-system/select';
+
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
 import {
   Background, Controls, Handle, MarkerType, MiniMap, Position, ReactFlow, ReactFlowProvider,
@@ -7,28 +9,33 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import './studio.css';
+import { ActionDialog, type DialogAction } from '../design-system/action-dialog';
+import { useWorkspacePanels } from './workspace-panels';
+import { Button, StatusBadge, type StatusTone } from '../design-system/components';
+import { ResourceIcon } from '../design-system/resource-icon';
+import { canvasMetrics } from '../design-system/canvas-metrics';
+import { ThemeToggle, useTheme } from '../design-system/theme';
 import { studioApi } from './api';
 import { addEntity, compatibleParent, entities, getEntity, groupType, id, parentOf, placeIn, relationOptions, removeEntity, updateEntity, world } from './graph';
+import { CostPanel } from './cost-panel';
+import { ServiceGuideDialog, ServiceLibraryItem } from './service-library-item';
+import { ValidationPanel } from './validation-panel';
 import { WorkloadPanel } from './workload';
 import { ConfigInspector } from './inspector';
 import { useDraft } from './use-draft';
 import type { CatalogResource, Draft, Entity, Graph, Link, Point, ServiceCatalog, Version } from './types';
 
 type StudioProps = { project: { id: string; name: string }; initial: Draft; versions: Version[]; token: string; onBack: () => void };
-type CostResult = { revision: number; pricingSnapshotId: string; pricingPublicationOldest: string; knownMonthlySubtotal: string; annualProjection: string;
-  status: string; coverage: { priced: number; missing: number }; scope: string; byResource: Record<string,string>; byService: Record<string,string>;
-  items: { id: string; resourceId: string; meter: string; subtotal: string; sku: string; quantity: string; unit: string; source: string; effectiveDate: string; tiers: { rateCode: string; quantity: string; rate: string; subtotal: string }[] }[];
-  missing: { id: string; resourceId: string; meter: string; reason: string }[] };
-type ScenarioResult = { revision: number; pricingSnapshotId: string; scenarios: (CostResult & { trafficMultiplier: string; knownMonthlyDelta: string | null; scalingPolicy: string; changes: { id: string; meter: string; baselineQuantity: string | null; scenarioQuantity: string | null }[] })[] };
-type Tile = Node<{ label: string; type: string; icon: string; group: boolean }, 'tile'>;
+type Tile = Node<{ label: string; type: string; icon: string; resourceType?: string; subnetType?: unknown; group: boolean }, 'tile'>;
 const nodeTypes = { tile: TileView };
 const canConnect = (connection: Connection | Edge) => Boolean(connection.source && connection.target && connection.source !== connection.target);
+const statusTones: Record<string, StatusTone> = { saved:'success', dirty:'warning', saving:'info', conflict:'danger', failed:'danger', invalid:'warning' };
 const statuses = { saved: 'Đã lưu', dirty: 'Chưa lưu', saving: 'Đang lưu', conflict: 'Xung đột phiên bản', failed: 'Lưu thất bại', invalid: 'Cần sửa dữ liệu' };
 
 function TileView({ data }: NodeProps<Tile>) {
   return <div className={data.group ? 'studio-boundary' : 'studio-tile'}>
     <Handle type="target" position={Position.Left} />
-    <span className="studio-icon">{data.icon}</span>
+    <ResourceIcon resourceType={data.resourceType} subnetType={data.subnetType} fallback={data.icon} />
     <div><small>{data.type}</small><strong>{data.label || '(Chưa đặt tên)'}</strong></div>
     <Handle type="source" position={Position.Right} />
   </div>;
@@ -48,19 +55,19 @@ function toFlow(graph: Graph, catalog: ServiceCatalog, selected: string | null):
       position: layout ? { x: layout.x, y: layout.y } : parentId
         ? { x: 24 + (index % 3) * 20, y: 58 + (index % 5) * 72 }
         : { x: 40 + (index % 4) * 210, y: 48 + Math.floor(index / 4) * 125 },
-      style: group ? { width: layout?.width ?? 360, height: layout?.height ?? 235 } : { width: 158 },
-      data: { label: item.label, type: info?.name ?? item.kind, icon: info?.icon ?? 'EXT', group },
+      style: group ? { width: layout?.width ?? canvasMetrics.groupWidth, height: layout?.height ?? canvasMetrics.groupHeight } : { width: canvasMetrics.nodeWidth },
+      data: { label: item.label, type: info?.name ?? item.kind, icon: info?.icon ?? 'EXT', resourceType: info?.type, subnetType: item.config?.SubnetType, group },
     };
   });
 }
 
 function toEdge(link: Link, selected: string | null): Edge {
-  const marker = { type: MarkerType.ArrowClosed, color: '#6688bb' };
+  const marker = { type: MarkerType.ArrowClosed, color: 'var(--color-edge)'  };
   return {
     id: link.id, source: link.sourceId, target: link.targetId, label: link.label || link.type, markerEnd: marker,
     markerStart: link.direction === 'bidirectional' ? marker : undefined, selected: selected === link.id, zIndex: 3,
-    style: { stroke: selected === link.id ? '#8dbdff' : '#6688bb', strokeDasharray: link.type === 'annotates' ? '5 4' : undefined },
-    labelStyle: { fill: '#d1e1ff', fontSize: 10 }, labelBgStyle: { fill: '#172840', fillOpacity: 0.95 },
+    style: { stroke: selected === link.id ? 'var(--color-edge-selected)' : 'var(--color-edge)', strokeDasharray: link.type === 'annotates' ? '5 4' : undefined },
+    labelStyle: { fill: 'var(--color-edge-label)', fontSize: canvasMetrics.edgeLabelSize }, labelBgStyle: { fill: 'var(--color-edge-label-bg)', fillOpacity: 0.95 },
   };
 }
 
@@ -82,6 +89,9 @@ export default function Studio(props: StudioProps) {
 }
 
 function Editor({ project, initial, versions, token, onBack, catalog: initialCatalog }: StudioProps & { catalog: ServiceCatalog }) {
+  const { theme } = useTheme();
+  const panels = useWorkspacePanels();
+  const [dialog, setDialog] = useState<DialogAction>();
   const [catalog, setCatalog] = useState(initialCatalog);
   const runtime = useDraft(project.id, token, initial);
   const { graph, commit, locked } = runtime;
@@ -92,9 +102,6 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
   const [detail, setDetail] = useState<CatalogResource>();
-  const [estimate, setEstimate] = useState<CostResult>();
-  const [scenarios, setScenarios] = useState<ScenarioResult>();
-  const [estimating, setEstimating] = useState(false);
   const [history, setHistory] = useState(versions);
   const [error, setError] = useState('');
   const [linkSource, setLinkSource] = useState('');
@@ -103,6 +110,22 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
   const [layoutBusy, setLayoutBusy] = useState(false);
   const active = getEntity(graph, selected);
   const activeLink = graph.edges.find(link => link.id === selected);
+  const inspectorRef = useRef<HTMLElement>(null);
+
+  function locateIssue(id: string, field?: string) {
+    setSelected(id);
+    const edge = flow.getEdge(id);
+    const targets = edge ? [edge.source, edge.target] : [id];
+    const positions = targets.filter(target => flow.getNode(target)).map(target => ({ id: target }));
+    if (positions.length) void flow.fitView({ nodes: positions, duration: 160 });
+    requestAnimationFrame(() => {
+      const inspector = inspectorRef.current;
+      const configField = field && inspector?.querySelector<HTMLElement>('[data-studio-config="' + CSS.escape(field) + '"]');
+      const control = configField ? configField.querySelector<HTMLElement>('input:not(:disabled), textarea:not(:disabled), button[role=combobox]:not(:disabled)') : null;
+      (control ?? inspector?.querySelector<HTMLElement>('.studio-selection-title'))?.focus();
+    });
+  }
+
   useEffect(() => {
     if (graph.catalogVersion === catalog.version) return;
     let active = true;
@@ -115,7 +138,6 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
   const definition = catalog.resources.find(item => item.type === (active?.resourceType ?? (active?.kind === 'az' ? 'logical:az' : '')));
   const compatibleLinks = relationOptions(catalog, getEntity(graph, linkSource), getEntity(graph, linkTarget));
   const all = entities(graph);
-  const service = catalog.families.find(item => item.id === detail?.familyId);
   const selectionRef = useRef(selected);
   useEffect(() => { selectionRef.current = selected; }, [selected]);
   useEffect(() => setNodes(previous => {
@@ -146,7 +168,7 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
       if (!entity || (layout[id]?.x === point.x && layout[id]?.y === point.y)) continue;
       const view = flow.getNode(id);
       layout[id] = {
-        ...(groupType(entity) ? { width: view?.measured?.width ?? 360, height: view?.measured?.height ?? 235 } : {}),
+        ...(groupType(entity) ? { width: view?.measured?.width ?? canvasMetrics.groupWidth, height: view?.measured?.height ?? canvasMetrics.groupHeight } : {}),
         ...layout[id], ...point,
       };
       changed = true;
@@ -236,14 +258,20 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
     setSelected(created.id);
   }
   function remove() {
-    if (!selected) return;
-    if (active && groupType(active) && !confirm('Xoá nhóm và các nhóm con? Resource sẽ được giữ lại và phạm vi được cập nhật.')) return;
-    commit(removeEntity(graph, selected));
-    setSelected(null);
+    if (!selected || locked) return;
+    const target = active?.label || activeLink?.label || activeLink?.type || selected;
+    setDialog({ title: activeLink ? 'Xoá kết nối' : 'Xoá thành phần',
+      description: active && groupType(active)
+        ? 'Xoá nhóm ' + target + ' và các nhóm con. Resource được giữ lại và cập nhật phạm vi.'
+        : 'Xoá ' + target + ' khỏi bản nháp kiến trúc.',
+      confirmLabel: 'Xoá', danger: true, onConfirm: () => {
+        commit(removeEntity(runtime.currentGraph(), selected));
+        setSelected(null);
+      } });
   }
   function keyboard(event: KeyboardEvent<HTMLElement>) {
     const target = event.target as HTMLElement;
-    if (target.matches('input,textarea,select,button,[contenteditable=true]')) return;
+    if (event.defaultPrevented || dialog || target.closest('input,textarea,select,button,[contenteditable=true],[role=separator]')) return;
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
       event.preventDefault(); runtime.travel(event.shiftKey ? 'redo' : 'undo');
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
@@ -278,46 +306,48 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
 
   return <main className="studio" onKeyDown={keyboard}>
     <header className="studio-top">
-      <div><button disabled={locked || runtime.status === 'saving'} onClick={() => { if (!runtime.dirty || confirm('Rời Studio và bỏ các chỉnh sửa chưa lưu?')) onBack(); }}>← Projects</button>
+      <div><button disabled={locked || runtime.status === 'saving'} onClick={() => {
+        if (!runtime.dirty) onBack();
+        else setDialog({title:'Rời Architecture Studio',description:'Các chỉnh sửa chưa lưu trong bản nháp sẽ bị bỏ.',confirmLabel:'Rời Studio',danger:true,onConfirm:onBack});
+      }}>← Projects</button>
         <div><h1>{project.name}</h1><span>{graph.region} · R{runtime.revision}</span></div></div>
       <div className="studio-actions">
         <button disabled={!runtime.canUndo || locked} onClick={() => runtime.travel('undo')}>Hoàn tác</button>
         <button disabled={!runtime.canRedo || locked} onClick={() => runtime.travel('redo')}>Làm lại</button>
         <button disabled={layoutBusy || locked} onClick={() => void autoLayout()}>Tự bố trí</button>
-        <button disabled={!runtime.dirty || locked || runtime.status === 'conflict'} onClick={() => void runtime.flush()}>Lưu ngay</button>
-        <span aria-live="polite" className="studio-status">{statuses[runtime.status]}</span>
+        <Button variant="primary" disabled={!runtime.dirty || locked || runtime.status === 'conflict'} onClick={() => void runtime.flush()}>Lưu ngay</Button>
+        <ThemeToggle />
+        <StatusBadge tone={statusTones[runtime.status]} live className="studio-status">{statuses[runtime.status]}</StatusBadge>
       </div>
     </header>
-    {(error || runtime.message) && <p className="studio-alert" role="alert">{error || runtime.message}</p>}
+    {runtime.status === 'invalid' ? <p className="studio-alert" role="alert">
+      {runtime.dirty ? 'Bản nháp chưa lưu được. ' : 'Thao tác chưa hoàn tất. '}<a href="#studio-validation">Xem kết quả kiểm tra kiến trúc</a>
+    </p> : (error || runtime.message) && <p className="studio-alert" role="alert">{error || runtime.message}</p>}
     {runtime.status === 'conflict' && <div className="studio-alert studio-actions">
       <span>Server có revision mới. Bản chỉnh sửa của bạn vẫn ở canvas.</span>
       <button onClick={exportLocal}>Tải bản local</button>
-      <button disabled={locked} onClick={() => { if (confirm('Bỏ bản chỉnh sửa local và mở draft mới nhất?')) void runtime.resolve(false); }}>Mở bản server</button>
-      <button disabled={locked} onClick={() => { if (confirm('Dùng toàn bộ bản local để thay draft mới nhất?')) void runtime.resolve(true); }}>Lưu đè bằng bản local</button>
+      <button disabled={locked} onClick={() => setDialog({title:'Mở bản server',description:'Bỏ chỉnh sửa local và tải bản nháp mới nhất từ server.',confirmLabel:'Mở bản server',danger:true,onConfirm:() => void runtime.resolve(false)})}>Mở bản server</button>
+      <button disabled={locked} onClick={() => setDialog({title:'Lưu đè bằng bản local',description:'Thay nội dung bản nháp mới nhất trên server bằng bản local.',confirmLabel:'Lưu đè',danger:true,onConfirm:() => void runtime.resolve(true)})}>Lưu đè bằng bản local</button>
     </div>}
-    <div className="studio-grid">
-      <aside className="studio-panel" aria-label="Danh mục AWS">
-        <h2>Danh mục AWS</h2>
-        <input aria-label="Tìm dịch vụ AWS" value={query} onChange={e => setQuery(e.target.value)} placeholder="Tìm dịch vụ…" />
-        <select aria-label="Nhóm dịch vụ" value={category} onChange={e => setCategory(e.target.value)}>
-          <option value="">Tất cả nhóm</option>{[...new Set(catalog.families.map(item => item.category))].map(item => <option key={item}>{item}</option>)}
-        </select>
-        {detail && <div className="studio-detail"><button className="studio-close" aria-label="Đóng chi tiết" onClick={() => setDetail(undefined)}>×</button>
-          <h3>{detail.name}</h3><p>{service?.useCase}</p><p>{detail.role} · {detail.scope === 'global' ? 'Global' : graph.region}</p>
-          <a href={detail.docsUrl} target="_blank" rel="noreferrer">Tài liệu AWS ↗</a>
-          <p>{detail.pricingDimensions.length ? detail.pricingDimensions.join(', ') : 'Không có meter trực tiếp'}</p>
-          <button onClick={() => add(detail)} disabled={locked}>Thêm vào canvas</button>
-        </div>}
-        <div className="studio-palette">
-          {visible.map(item => <div key={item.type} className="studio-palette-item">
-            <button type="button" draggable={!locked} disabled={locked} onDragStart={e => {
-              e.dataTransfer.setData('application/archpilot-resource', item.type); e.dataTransfer.effectAllowed = 'copy';
-            }} onClick={() => add(item)} aria-label={'Thêm ' + item.name}>
-              <span className="studio-icon">{item.icon}</span>{item.name}
-            </button>
-            <button type="button" aria-label={'Chi tiết ' + item.name} onClick={() => setDetail(item)}>ⓘ</button>
-          </div>)}
-          {!visible.length && <p>Không tìm thấy dịch vụ.</p>}
+    <div className="studio-grid" data-library-collapsed={panels.collapsed} style={panels.style}>
+      <aside className="studio-panel studio-library" aria-labelledby="studio-library-title">
+        <div className="studio-panel-header">
+          <h2 id="studio-library-title" className={panels.collapsed ? 'ap-sr-only' : undefined}>Danh mục AWS</h2>
+          <Button type="button" variant="ghost" className="ap-icon-button" aria-controls="studio-library-content"
+            aria-expanded={!panels.collapsed} aria-label={panels.collapsed ? 'Mở danh mục AWS' : 'Thu gọn danh mục AWS'}
+            title={panels.collapsed ? 'Mở danh mục AWS' : 'Thu gọn danh mục AWS'}
+            onClick={panels.toggleLibrary}><span aria-hidden="true">{panels.collapsed ? '›' : '‹'}</span></Button>
+        </div>
+        <div id="studio-library-content" className="studio-library-content" hidden={panels.collapsed}>
+          <input aria-label="Tìm dịch vụ AWS" value={query} onChange={e => setQuery(e.target.value)} placeholder="Tìm dịch vụ…" />
+          <Select aria-label="Nhóm dịch vụ" value={category} onValueChange={next => setCategory(next)}>
+            <option value="">Tất cả nhóm</option>{[...new Set(catalog.families.map(item => item.category))].map(item => <option key={item}>{item}</option>)}
+          </Select>
+          <div className="studio-palette">
+            {visible.map(item => <ServiceLibraryItem key={item.type} resource={item} locked={locked}
+              useCase={catalog.families.find(family => family.id === item.familyId)?.useCase} onOpen={() => setDetail(item)} />)}
+            {!visible.length && <p>Không tìm thấy dịch vụ.</p>}
+          </div>
         </div>
       </aside>
       <section className="studio-canvas" aria-label="Canvas kiến trúc" onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; }} onDrop={drop}>
@@ -327,19 +357,26 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
         onPaneClick={() => { setSelected(null); setError(''); }}
         onConnect={connectFlow} isValidConnection={canConnect}
         nodesDraggable={!locked} nodesConnectable={!locked} deleteKeyCode={null}
-        elevateNodesOnSelect={false} panOnScroll zoomOnScroll={false} minZoom={0.06} maxZoom={2} fitView colorMode="dark">
-          <Background color="#283b59" gap={22} /><Controls /><MiniMap zoomable pannable nodeColor="#5483bd" />
+        elevateNodesOnSelect={false} panOnScroll zoomOnScroll={false} minZoom={0.06} maxZoom={2} fitView colorMode={theme}>
+          <Background color="var(--color-canvas-grid)" gap={canvasMetrics.gridGap} /><Controls /><MiniMap zoomable pannable nodeColor="var(--color-minimap-node)" />
         </ReactFlow>
       </section>
-      <aside className="studio-panel studio-inspector" aria-label="Inspector">
-        <h2>Inspector</h2>
-        {active && <fieldset disabled={locked}>
+      {panels.separator}
+      <aside id="studio-inspector" ref={inspectorRef} className="studio-panel studio-inspector" aria-labelledby="studio-inspector-title">
+        <div className="studio-panel-header studio-inspector-header">
+          <h2 id="studio-inspector-title">Inspector</h2>
+          <p className="studio-subtitle">{active || activeLink ? 'Cấu hình thành phần đang chọn' : 'Chọn thành phần hoặc kết nối trên canvas để xem thuộc tính.'}</p>
+        </div>
+        {active && <div className="studio-selection">
+          <h3 className="studio-selection-title" tabIndex={-1}>{active.label || definition?.name || 'Thành phần chưa đặt tên'}</h3>
+          {definition && active.label !== definition.name && <p className="studio-subtitle">{definition.name}</p>}
+          <fieldset disabled={locked}>
           <ConfigInspector entity={active} resource={definition} options={catalog.options?.filter(item => item.resourceType === active.resourceType && (item.region === graph.region || item.region === 'global'))} onChange={next => commit(updateEntity(graph, next))} />
           {definition && (definition.placement !== 'none' || active.kind === 'az' || active.kind === 'subnet') && <label>Nhóm triển khai
-            <select aria-label="Nhóm triển khai" value={parentOf(active) ?? ''} onChange={event => reparent(event.target.value)}>
+            <Select aria-label="Nhóm triển khai" value={parentOf(active) ?? ''} onValueChange={next => reparent(next)}>
               {!groupType(active) && <option value="">Canvas gốc</option>}
               {graph.groups.filter(item => item.id !== active.id && compatibleParent(graph, definition, item)).map(item => <option value={item.id} key={item.id}>{item.label}</option>)}
-            </select></label>}
+            </Select></label>}
           {definition && ['twoZones', 'optionalSubnets'].includes(definition.placement) && <fieldset>
             <legend>Subnet ứng viên</legend>
             {graph.groups.filter(item => item.kind === 'subnet').map(subnet => <label className="studio-check" key={subnet.id}>
@@ -363,70 +400,44 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
             <button disabled={groupType(active)} onClick={duplicate}>Nhân bản</button>
             <button onClick={remove}>Xoá thành phần</button>
           </div>
-        </fieldset>}
-        {activeLink && <fieldset disabled={locked}>
-          <label>Nhãn kết nối<input value={activeLink.label ?? ''} onChange={event => updateLink({ label: event.target.value })} /></label>
-          <label>Kiểu kết nối<select value={activeLink.type} onChange={event => updateLink({ type: event.target.value, direction: 'forward' })}>
-            {linkOptions.map(type => <option key={type}>{type}</option>)}
-          </select></label>
-          {activeLink.type === 'annotates' && <label>Hướng<select value={activeLink.direction} onChange={event => updateLink({
-            direction: event.target.value === 'bidirectional' ? 'bidirectional' : 'forward',
-          })}><option value="forward">Một chiều</option><option value="bidirectional">Hai chiều</option></select></label>}
-          <button onClick={remove}>Xoá kết nối</button>
-        </fieldset>}
-        {!active && !activeLink && <p>Chọn thành phần hoặc kết nối.</p>}
-        <details open={Boolean(linkTarget)}>
-          <summary>Kết nối thành phần</summary>
+          </fieldset>
+        </div>}
+        {activeLink && <div className="studio-selection">
+          <h3 className="studio-selection-title" tabIndex={-1}>{activeLink.label || 'Kết nối đang chọn'}</h3>
           <fieldset disabled={locked}>
-            <label>Nguồn<select aria-label="Nguồn" value={linkSource} onChange={e => { setLinkSource(e.target.value); setLinkType(''); }}><option value="">Chọn nguồn</option>
-              {all.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
-            <label>Đích<select aria-label="Đích" value={linkTarget} onChange={e => { setLinkTarget(e.target.value); setLinkType(''); }}><option value="">Chọn đích</option>
-              {all.filter(item => item.id !== linkSource).map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
-            <label>Loại<select aria-label="Loại" value={compatibleLinks.includes(linkType) ? linkType : compatibleLinks[0] ?? ''} onChange={e => setLinkType(e.target.value)}>
-              {compatibleLinks.map(type => <option key={type}>{type}</option>)}</select></label>
+          <label>Nhãn kết nối<input value={activeLink.label ?? ''} onChange={event => updateLink({ label: event.target.value })} /></label>
+          <label>Kiểu kết nối<Select value={activeLink.type} onValueChange={next => updateLink({ type: next, direction: 'forward' })}>
+            {linkOptions.map(type => <option key={type}>{type}</option>)}
+          </Select></label>
+          {activeLink.type === 'annotates' && <label>Hướng<Select value={activeLink.direction} onValueChange={next => updateLink({
+            direction: next === 'bidirectional' ? 'bidirectional' : 'forward',
+          })}><option value="forward">Một chiều</option><option value="bidirectional">Hai chiều</option></Select></label>}
+          <button onClick={remove}>Xoá kết nối</button>
+          </fieldset>
+        </div>}
+        <details open={Boolean(linkTarget)}>
+          <summary><span className="studio-section-title">Kết nối thành phần</span></summary>
+          <fieldset className="studio-section-content" disabled={locked}>
+            <label>Nguồn<Select aria-label="Nguồn" value={linkSource} onValueChange={next => { setLinkSource(next); setLinkType(''); }}><option value="">Chọn nguồn</option>
+              {all.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</Select></label>
+            <label>Đích<Select aria-label="Đích" value={linkTarget} onValueChange={next => { setLinkTarget(next); setLinkType(''); }}><option value="">Chọn đích</option>
+              {all.filter(item => item.id !== linkSource).map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</Select></label>
+            <label>Loại<Select aria-label="Loại" value={compatibleLinks.includes(linkType) ? linkType : compatibleLinks[0] ?? ''} onValueChange={next => setLinkType(next)}>
+              {compatibleLinks.map(type => <option key={type}>{type}</option>)}</Select></label>
             <button disabled={!compatibleLinks.length} onClick={() => connect(linkSource, linkTarget,
               compatibleLinks.includes(linkType) ? linkType : compatibleLinks[0])}>Thêm kết nối</button>
           </fieldset>
         </details>
-        <WorkloadPanel graph={graph} active={active?.kind === 'resource' ? active : undefined} resource={definition} commit={commit} />
-        <details><summary>Ước tính chi phí</summary>
-          <button disabled={runtime.dirty || runtime.locked || estimating} onClick={() => {
-            setEstimating(true);
-            void studioApi<CostResult>('/projects/' + project.id + '/cost-estimates', token, 'POST', {})
-              .then(value => { setEstimate(value); setScenarios(undefined); }).catch(reason => setError(String(reason))).finally(() => setEstimating(false));
-          }}>Tính chi phí</button>
-          {estimating && <p role="status">Đang tính…</p>}
-          {estimate && <div>
-            <p>{estimate.status} · {estimate.status === 'unavailable' ? 'Chưa đủ dữ liệu' : 'USD ' + estimate.knownMonthlySubtotal}{runtime.dirty || runtime.revision !== estimate.revision ? ' · dữ liệu cũ' : ''}</p>
-            {estimate.status !== 'unavailable' && <p>12 tháng · USD {estimate.annualProjection}</p>}
-            <small>Snapshot giá {estimate.pricingSnapshotId.slice(0, 12)} · {estimate.coverage.priced} meter có giá / {estimate.coverage.missing} chưa xác định</small>
-            <p>{estimate.scope}</p>
-            <small>Ngày công bố cũ nhất {estimate.pricingPublicationOldest.slice(0,10)}{Date.now() - Date.parse(estimate.pricingPublicationOldest) > 48*3600_000 ? ' · giá cần kiểm tra độ mới' : ''}</small>
-            <h4>Theo dịch vụ</h4><ul>{Object.entries(estimate.byService).map(([service,total]) => <li key={service}>{service} · USD {total}</li>)}</ul>
-            <h4>Theo resource</h4><ul>{Object.entries(estimate.byResource).map(([resource,total]) => <li key={resource}><button onClick={() => setSelected(resource)}>{getEntity(graph,resource)?.label ?? resource} · USD {total}</button></li>)}</ul>
-            <h4>Chi tiết giá</h4>{estimate.items.map(item => <details key={item.id}><summary>{item.meter} · USD {item.subtotal}</summary>
-              <p>{item.quantity} {item.unit} · SKU {item.sku}</p><small>{item.effectiveDate}</small>
-              <ul>{item.tiers.map(tier => <li key={tier.rateCode}>{tier.quantity} × USD {tier.rate} = {tier.subtotal}</li>)}</ul>
-              <a href={item.source} target="_blank" rel="noreferrer">AWS Price List</a></details>)}
-            <h4>Chưa xác định</h4><ul>{estimate.missing.map(item => <li key={item.id}><button onClick={() => { setSelected(item.resourceId); if (flow.getNode(item.resourceId)) void flow.fitView({nodes:[{id:item.resourceId}],duration:160}); }}>{item.meter} · {item.reason}</button></li>)}</ul>
-            <p>Giả định: chỉ tăng application requests và tính lại usage derived. Usage khai báo trực tiếp và capacity giữ cố định; LCU chưa có công thức sẽ chưa xác định.</p>
-            <button disabled={estimating || runtime.dirty || runtime.locked || runtime.revision !== estimate.revision} onClick={() => {
-              setEstimating(true);
-              void studioApi<ScenarioResult>('/projects/' + project.id + '/cost-estimates/scenarios',token,'POST',{pricingSnapshotId:estimate.pricingSnapshotId})
-                .then(setScenarios).catch(reason => setError(String(reason))).finally(() => setEstimating(false));
-            }}>So sánh 1× / 2× / 5×</button>
-            {scenarios && <div><h4>Kịch bản{runtime.dirty || runtime.revision !== scenarios.revision ? ' · dữ liệu cũ' : ''}</h4>
-              <ul>{scenarios.scenarios.map(item => <li key={item.trafficMultiplier}>{item.trafficMultiplier}× · USD {item.knownMonthlySubtotal} · {item.status} · Δ {item.knownMonthlyDelta === null ? 'Không cùng coverage' : 'USD ' + item.knownMonthlyDelta}{item.changes.length > 0 && <details><summary>Thay đổi usage</summary><ul>{item.changes.map(change => <li key={change.id}>{change.meter} · {change.baselineQuantity ?? 'Unknown'} → {change.scenarioQuantity ?? 'Unknown'}</li>)}</ul></details>}</li>)}</ul></div>}
-          </div>}
-        </details>
-        <details open={runtime.status === 'invalid' ? true : undefined}><summary>Validation ({runtime.issues.length}){runtime.dirty ? ' · đang chỉnh' : ''}</summary>
-          <ul className="studio-issues">{runtime.issues.map((issue, index) => <li key={index}>
-            <button disabled={!issue.entityId} onClick={() => { setSelected(issue.entityId ?? null);
-              if (issue.entityId && flow.getNode(issue.entityId)) void flow.fitView({ nodes: [{ id: issue.entityId }], duration: 160 }); }}>
-              <strong>{issue.code}</strong><small>{issue.path}</small></button>
-          </li>)}</ul>
-        </details>
-        <details><summary>Phiên bản ({history.length})</summary>
+        <WorkloadPanel graph={graph} active={active?.kind === 'resource' ? active : undefined} resource={definition} commit={commit} locked={locked} />
+        <CostPanel projectId={project.id} token={token} revision={runtime.revision} dirty={runtime.dirty}
+          locked={runtime.locked} resourceName={id => getEntity(graph, id)?.label ?? id}
+          onSelect={(id, focus) => {
+            setSelected(id);
+            if (focus && flow.getNode(id)) void flow.fitView({ nodes: [{ id }], duration: 160 });
+          }} onError={setError} />
+        <ValidationPanel graph={graph} catalog={catalog} issues={runtime.issues} blocked={runtime.status === 'invalid'}
+          updating={runtime.status === 'dirty' || runtime.status === 'saving'} onLocate={locateIssue} />
+        <details><summary><span className="studio-section-title">Phiên bản ({history.length})</span></summary>
           <form onSubmit={event => {
             event.preventDefault();
             const form = event.currentTarget;
@@ -438,10 +449,14 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
           <button disabled={locked || runtime.status === 'conflict'}>Lưu phiên bản Studio</button></form>
           <ul>{history.map(version => <li key={version.id}>{version.name} · R{version.revision}
             <button disabled={locked || runtime.dirty || runtime.status === 'conflict'} onClick={() => {
-              if (confirm('Khôi phục phiên bản thành draft mới?')) { setSelected(null); void runtime.restore(version); }
+              setDialog({title:'Khôi phục phiên bản',description:'Dùng ' + version.name + ' làm bản nháp mới.',confirmLabel:'Khôi phục',onConfirm:() => { setSelected(null); void runtime.restore(version); }});
             }}>Khôi phục {version.name}</button></li>)}</ul>
         </details>
       </aside>
     </div>
+    {detail && <ServiceGuideDialog resource={detail} region={graph.region} locked={locked}
+      useCase={catalog.families.find(family => family.id === detail.familyId)?.useCase}
+      onDismiss={() => setDetail(undefined)} onAdd={() => add(detail)} />}
+    {dialog && <ActionDialog action={dialog} onDismiss={() => setDialog(undefined)} />}
   </main>;
 }

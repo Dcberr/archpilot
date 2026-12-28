@@ -1,0 +1,153 @@
+{
+  "source": "https://aws.amazon.com/architecture/icons/",
+  "packageUrl": "https://d1.awsstatic.com/onedam/marketing-channels/website/public/shared/architecture-icon-release/Icon-package_07312026.5846e92413caa21490223536cc97f1269e44fa92.zip",
+  "release": "2026-07-31",
+  "archiveSha256": "d2d166c453526471749d520e0db022c459abef759d2946cf2dd1d1c992dc6526",
+  "assets": {
+    "vpc": {
+      "file": "vpc.svg",
+      "archiveMember": "Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/48/Arch_Amazon-Virtual-Private-Cloud_48.svg",
+      "sha256": "7b842e6a64b2238b159d2470e9dc2389f0d1d373a2236abe20aed971b1f69ded"
+    },
+    "ec2": {
+      "file": "ec2.svg",
+      "archiveMember": "Architecture-Service-Icons_07312026/Arch_Compute/48/Arch_Amazon-EC2_48.svg",
+      "sha256": "099dff32b3f795f3fa8ed97f0466708502a7fd6500136679899a0cec5a5a2473"
+    },
+    "ebs": {
+      "file": "ebs.svg",
+      "archiveMember": "Architecture-Service-Icons_07312026/Arch_Storage/48/Arch_Amazon-Elastic-Block-Store_48.svg",
+      "sha256": "6d816e4b5d90ff8930cecb63a8951cc3287328fcd4c43cd44c7d2f915ef87452"
+    },
+    "elb": {
+      "file": "elb.svg",
+      "archiveMember": "Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/48/Arch_Elastic-Load-Balancing_48.svg",
+      "sha256": "8eca01663c238c8685ce5b397d2b0ef49c00ca963023ba7ee80866ed5a620b74"
+    },
+    "s3": {
+      "file": "s3.svg",
+      "archiveMember": "Architecture-Service-Icons_07312026/Arch_Storage/48/Arch_Amazon-Simple-Storage-Service_48.svg",
+      "sha256": "bb0df5b7ca52da7323888ed588baefa1c68a23b5776f325bc8ec29825c185a31"
+    },
+    "cloudfront": {
+      "file": "cloudfront.svg",
+      "archiveMember": "Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/48/Arch_Amazon-CloudFront_48.svg",
+      "sha256": "bdea6b292bb1b482f96b788d955adc2d84ce987ad1c2b7d6c719ae31ca7dbb94"
+    },
+    "api": {
+      "file": "api.svg",
+      "archiveMember": "Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/48/Arch_Amazon-API-Gateway_48.svg",
+      "sha256": "08f0cb8f93f8d390425d3925054004c17422cabb7eee14edbabe238e678278af"
+    },
+    "lambda": {
+      "file": "lambda.svg",
+      "archiveMember": "Architecture-Service-Icons_07312026/Arch_Compute/48/Arch_AWS-Lambda_48.svg",
+      "sha256": "4a376abd2d67f8916791458810f3640b12fcfa71079154e0aed0974b92e58cdb"
+    },
+    "rds": {
+      "file": "rds.svg",
+      "archiveMember": "Architecture-Service-Icons_07312026/Arch_Databases/48/Arch_Amazon-RDS_48.svg",
+      "sha256": "5ef651fae418df2ceade6bf9cbf779d8c8f2ec35c6ff47b23934b10722b6790e"
+    },
+    "dynamodb": {
+      "file": "dynamodb.svg",
+      "archiveMember": "Architecture-Service-Icons_07312026/Arch_Databases/48/Arch_Amazon-DynamoDB_48.svg",
+      "sha256": "c336f941abcb25012c6e36fd884123a868d0727cf916d6f2348b0fb0a053f2f0"
+    },
+    "sqs": {
+      "file": "sqs.svg",
+      "archiveMember": "Architecture-Service-Icons_07312026/Arch_Application-Integration/48/Arch_Amazon-Simple-Queue-Service_48.svg",
+      "sha256": "5b3f5beb065cd76e4a6ac65a24437aee2bd51000f6b749bce69bbaba45d73b75"
+    },
+    "sns": {
+      "file": "sns.svg",
+      "archiveMember": "Architecture-Service-Icons_07312026/Arch_Application-Integration/48/Arch_Amazon-Simple-Notification-Service_48.svg",
+      "sha256": "f0fbc241cafdf4d6d06b0f46a7bba9325339480c61fd5f62195e3db63c7582b9"
+    },
+    "vpc-boundary": {
+      "file": "vpc-boundary.svg",
+      "archiveMember": "Architecture-Group-Icons_07312026/Virtual-private-cloud-VPC_32.svg",
+      "sha256": "a225286901ea59f74d52c37ccaa2660f9e2728a76cd4ee0892c29c7a386ef98c"
+    },
+    "subnet-public": {
+      "file": "subnet-public.svg",
+      "archiveMember": "Architecture-Group-Icons_07312026/Public-subnet_32.svg",
+      "sha256": "009342df9afcc20b8c6f0d82ded7620105aaa7e53eb253d74f80a9e7d3beee58"
+    },
+    "subnet-private": {
+      "file": "subnet-private.svg",
+      "archiveMember": "Architecture-Group-Icons_07312026/Private-subnet_32.svg",
+      "sha256": "0666b2c8784d303a850c7cd1b40236f3d6d97012b4f4d2bad65a28c6ec614ba4"
+    },
+    "internet-gateway": {
+      "file": "internet-gateway.svg",
+      "archiveMember": "Resource-Icons_07312026/Res_Networking-Content-Delivery/Res_Amazon-VPC_Internet-Gateway_48.svg",
+      "sha256": "d31cd837a33508372a7d43a556daa0138b6e2004c94a76e2f7f8b977409659aa"
+    },
+    "nat-gateway": {
+      "file": "nat-gateway.svg",
+      "archiveMember": "Resource-Icons_07312026/Res_Networking-Content-Delivery/Res_Amazon-VPC_NAT-Gateway_48.svg",
+      "sha256": "dcb6c564523dd54b0a7475e99f926d92001b7295413b598f766922efc07bd768"
+    },
+    "ec2-instance": {
+      "file": "ec2-instance.svg",
+      "archiveMember": "Resource-Icons_07312026/Res_Compute/Res_Amazon-EC2_Instance_48.svg",
+      "sha256": "d79a847f8d026f6852a6cc90f060488099362110d72f7876517d9094fae31c2c"
+    },
+    "ebs-volume": {
+      "file": "ebs-volume.svg",
+      "archiveMember": "Resource-Icons_07312026/Res_Storage/Res_Amazon-Elastic-Block-Store_Volume_48.svg",
+      "sha256": "2afa9d43af2b4cf2c71ebf64c71c7dba5710206ab4c13fc346c2a98e123b6248"
+    },
+    "alb": {
+      "file": "alb.svg",
+      "archiveMember": "Resource-Icons_07312026/Res_Networking-Content-Delivery/Res_Elastic-Load-Balancing_Application-Load-Balancer_48.svg",
+      "sha256": "27bea44fffd83cc42ce68411e659761a114d41d6b89efc556afef969f96414aa"
+    },
+    "s3-bucket": {
+      "file": "s3-bucket.svg",
+      "archiveMember": "Resource-Icons_07312026/Res_Storage/Res_Amazon-Simple-Storage-Service_Bucket_48.svg",
+      "sha256": "ac5ba6de5ce1e914c9b9606cad1800692fe52ca308ef5bf3556bbebe062f7d9e"
+    },
+    "cloudfront-distribution": {
+      "file": "cloudfront-distribution.svg",
+      "archiveMember": "Resource-Icons_07312026/Res_Networking-Content-Delivery/Res_Amazon-CloudFront_Download-Distribution_48.svg",
+      "sha256": "bac2624e854540b40de3caf11a0fad4a885c07971235fcf71a386c5c4fd22aff"
+    },
+    "api-endpoint": {
+      "file": "api-endpoint.svg",
+      "archiveMember": "Resource-Icons_07312026/Res_Networking-Content-Delivery/Res_Amazon-API-Gateway_Endpoint_48.svg",
+      "sha256": "db3d5314570d55834276737dcd8988f9c8ab557ab851c7a8bd9c1683adfe8ae1"
+    },
+    "lambda-function": {
+      "file": "lambda-function.svg",
+      "archiveMember": "Resource-Icons_07312026/Res_Compute/Res_AWS-Lambda_Lambda-Function_48.svg",
+      "sha256": "fedc74964e42037598104090d2c9641c702c5d862461010e54d173c555f6a274"
+    },
+    "dynamodb-table": {
+      "file": "dynamodb-table.svg",
+      "archiveMember": "Resource-Icons_07312026/Res_Databases/Res_Amazon-DynamoDB_Table_48.svg",
+      "sha256": "201cc55e7a235d6f935f73a64540769f65b0d425d52ce4dd692fb92ab3e0941c"
+    },
+    "sqs-queue": {
+      "file": "sqs-queue.svg",
+      "archiveMember": "Resource-Icons_07312026/Res_Application-Integration/Res_Amazon-Simple-Queue-Service_Queue_48.svg",
+      "sha256": "39915b6e2eb2d77286a905bb0ca94912bca36605d518433db3b3f0d113e5d07d"
+    },
+    "sns-topic": {
+      "file": "sns-topic.svg",
+      "archiveMember": "Resource-Icons_07312026/Res_Application-Integration/Res_Amazon-Simple-Notification-Service_Topic_48.svg",
+      "sha256": "1e3d19286abcc04364d5a2e8f83faa1dddf1657d68a1d9e9c6bfe351f0c5e242"
+    },
+    "general-shield-light": {
+      "file": "general-shield-light.svg",
+      "archiveMember": "Resource-Icons_07312026/Res_General-Icons/Res_48_Light/Res_Shield_48_Light.svg",
+      "sha256": "fadb5337a76b09e6ae93609714e0d02323093b1e20a31c14f79e2cf6d993e89e"
+    },
+    "general-shield-dark": {
+      "file": "general-shield-dark.svg",
+      "archiveMember": "Resource-Icons_07312026/Res_General-Icons/Res_48_Dark/Res_Shield_48_Dark.svg",
+      "sha256": "322b7a37e6f1e39510adec293cb3d2ad7c3e0ed2b32401c163e24c872ab763cc"
+    }
+  }
+}
