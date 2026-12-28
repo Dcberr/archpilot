@@ -49,3 +49,16 @@ export function estimateFoundation(snapshot: Snapshot, rows: PriceRow[], monthHo
 export function lookupPrice(rows: PriceRow[], region: Region, meter: string, config?: Record<string,unknown>, context?: { currency?: string; term?: string; asOf?: string }): { row?: PriceRow; reason?: string };
 
 export function estimateScenarios(snapshot: Snapshot, rows: PriceRow[]): (ReturnType<typeof estimateFoundation> & { changes: { id: string; resourceId: string; meter: string; baselineQuantity: string | null; scenarioQuantity: string | null }[]; comparable: boolean; knownMonthlyDelta: string | null; scalingPolicy: string })[];
+
+export type RuleStatus = 'pass' | 'fail' | 'unknown' | 'not_applicable';
+export type RuleEvidence = { entityId: string | null; factKey: string; fieldPath: string | null; observedValue: unknown; provenance: string };
+export type RuleResult = { ruleId: string; ruleVersion: string; instanceKey: string; primaryResourceId: string | null; fingerprint: string; title: string; pillar: string; recommendation: string; sourceRefs: string[]; status: RuleStatus; severity?: 'high' | 'medium'; reasonCode: string; evidence: RuleEvidence[]; resourceIds: string[]; edgeIds: string[]; limitations: string[]; missingFields: { entityId: string | null; fieldPath: string | null }[] };
+export type ArchitectureReview = { ruleSetVersion: string; engineVersion: string; semanticHash: string; catalogVersion: string; status: 'partial' | 'complete'; results: RuleResult[]; findings: RuleResult[]; coverage: { ruleCount: number; instanceCount: number; pass: number; fail: number; unknown: number; not_applicable: number; executionErrors: number; unassessedPillars: string[] } };
+export type RuleDefinition = { id: string; version: string; pillar: string; targetType: string | null; title: string; severity: string; recommendation: string; sourceRefs: string[]; priority: string };
+export const ruleSetVersion: string;
+export const ruleDefinitions: RuleDefinition[];
+export const ruleManifest: {version:string;engineVersion:string;rules:RuleDefinition[]};
+export function reviewArchitecture(snapshot: Snapshot, estimate?: unknown): ArchitectureReview;
+export type PropertyChange = { field: string; before: unknown; after: unknown };
+export type ArchitectureComparison = { changes: { collection: string; id: string; label: string; change: 'added' | 'removed' | 'modified'; fields: PropertyChange[] }[]; workload: PropertyChange[]; constraints: PropertyChange[]; context: { baseline: { region: string; catalogVersion: string; semanticHash: string }; candidate: { region: string; catalogVersion: string; semanticHash: string } }; cost: { scope: 'full' | 'matched' | 'unavailable'; knownMonthlyDelta: string | null; matchedGroups: number | null }; findings: { fingerprint: string; ruleId: string; title: string; resourceId: string | null; change: string; before: RuleStatus | null; after: RuleStatus | null }[] };
+export function compareArchitecture(before: Snapshot, after: Snapshot, baselineEstimate: unknown, candidateEstimate: unknown, baselineReview: unknown, candidateReview: unknown): ArchitectureComparison;

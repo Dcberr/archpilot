@@ -73,11 +73,15 @@ function JsonField({ name, description, value, onChange }: {
 export function ConfigInspector({ entity, resource, onChange, options = [] }: {
   entity: Entity; resource?: CatalogResource; onChange: (entity: Entity) => void; options?: { field: string; values: string[] }[];
 }) {
+  const fields = [...(resource?.fields ?? [])];
+  const completeness = ['AWS::EC2::Instance','AWS::RDS::DBInstance'].includes(entity.resourceType ?? '') ? 'SecurityGroupAssociationsState'
+    : entity.resourceType === 'AWS::ElasticLoadBalancingV2::LoadBalancer' ? 'TargetMembershipState' : undefined;
+  if (completeness && !fields.some(field=>field.key===completeness)) fields.push({key:completeness,kind:'enum',options:['known','unknown'],requiredForCost:false});
   return <>
     <label>Tên thành phần<input value={entity.label} required onChange={e => onChange({ ...entity, label: e.target.value })} /></label>
     {entity.kind === 'az' && <label>Mã vùng sẵn sàng<input value={entity.zoneKey ?? ''} placeholder="Ví dụ: az-a"
       onChange={e => onChange({ ...entity, zoneKey: e.target.value })} /></label>}
-    {resource?.fields.map(field => <ConfigField key={entity.id + ':' + field.key} field={field} value={entity.config?.[field.key]}
+    {fields.map(field => <ConfigField key={entity.id + ':' + field.key} field={field} value={entity.config?.[field.key]}
       available={options.find(option => option.field === field.key)?.values}
       onChange={value => onChange({ ...entity, config: { ...entity.config, [field.key]: value } })} />)}
     {resource && Object.keys(resource.usage).length > 0 && <details>

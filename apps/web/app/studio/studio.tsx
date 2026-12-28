@@ -16,8 +16,10 @@ import { ResourceIcon } from '../design-system/resource-icon';
 import { canvasMetrics } from '../design-system/canvas-metrics';
 import { ThemeToggle, useTheme } from '../design-system/theme';
 import { studioApi } from './api';
-import { addEntity, compatibleParent, entities, getEntity, groupType, id, parentOf, placeIn, relationOptions, removeEntity, updateEntity, world } from './graph';
+import { addEntity, compatibleParent, entities, getEntity, groupType, id, invalidateRelationCompleteness, parentOf, placeIn, relationOptions, removeEntity, updateEntity, world } from './graph';
 import { CostPanel } from './cost-panel';
+import { ReviewPanel } from './review-panel';
+import { CompareDialog, ExportDialog } from './compare-panel';
 import { ServiceGuideDialog, ServiceLibraryItem } from './service-library-item';
 import { ValidationPanel } from './validation-panel';
 import { WorkloadPanel } from './workload';
@@ -92,6 +94,7 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
   const { theme } = useTheme();
   const panels = useWorkspacePanels();
   const [dialog, setDialog] = useState<DialogAction>();
+  const [analysisDialog,setAnalysisDialog] = useState<'compare'|'export'>();
   const [catalog, setCatalog] = useState(initialCatalog);
   const runtime = useDraft(project.id, token, initial);
   const { graph, commit, locked } = runtime;
@@ -108,6 +111,7 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
   const [linkTarget, setLinkTarget] = useState('');
   const [linkType, setLinkType] = useState('');
   const [layoutBusy, setLayoutBusy] = useState(false);
+  const [pricingSnapshotId,setPricingSnapshotId]=useState<string>();
   const active = getEntity(graph, selected);
   const activeLink = graph.edges.find(link => link.id === selected);
   const inspectorRef = useRef<HTMLElement>(null);
@@ -215,7 +219,7 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
   }
 
   function updateLink(changes: Partial<Link>) {
-    if (activeLink) commit({ ...graph, edges: graph.edges.map(link => link.id === activeLink.id ? { ...link, ...changes } : link) });
+    if (activeLink) commit(invalidateRelationCompleteness(graph,{ ...graph, edges: graph.edges.map(link => link.id === activeLink.id ? { ...link, ...changes } : link) }));
   }
   function connect(source: string, target: string, type: string) {
     const allowed = relationOptions(catalog, getEntity(graph, source), getEntity(graph, target));
@@ -224,7 +228,7 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
       setError('Kết nối này đã tồn tại.'); return;
     }
     const value: Link = { id: id(), sourceId: source, targetId: target, type, direction: 'forward' };
-    commit({ ...graph, edges: [...graph.edges, value] });
+    commit(invalidateRelationCompleteness(graph,{ ...graph, edges: [...graph.edges, value] }));
     setSelected(value.id);
     setError('');
   }
@@ -265,7 +269,8 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
         ? 'Xoá nhóm ' + target + ' và các nhóm con. Resource được giữ lại và cập nhật phạm vi.'
         : 'Xoá ' + target + ' khỏi bản nháp kiến trúc.',
       confirmLabel: 'Xoá', danger: true, onConfirm: () => {
-        commit(removeEntity(runtime.currentGraph(), selected));
+        const current = runtime.currentGraph();
+        commit(invalidateRelationCompleteness(current,removeEntity(current,selected)));
         setSelected(null);
       } });
   }
@@ -316,6 +321,8 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
         <button disabled={!runtime.canRedo || locked} onClick={() => runtime.travel('redo')}>Làm lại</button>
         <button disabled={layoutBusy || locked} onClick={() => void autoLayout()}>Tự bố trí</button>
         <Button variant="primary" disabled={!runtime.dirty || locked || runtime.status === 'conflict'} onClick={() => void runtime.flush()}>Lưu ngay</Button>
+        <Button disabled={runtime.dirty||locked||history.length===0} onClick={()=>setAnalysisDialog('compare')}>So sánh</Button>
+        <Button disabled={runtime.dirty||locked} onClick={()=>setAnalysisDialog('export')}>Xuất</Button>
         <ThemeToggle />
         <StatusBadge tone={statusTones[runtime.status]} live className="studio-status">{statuses[runtime.status]}</StatusBadge>
       </div>
@@ -434,7 +441,8 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
           onSelect={(id, focus) => {
             setSelected(id);
             if (focus && flow.getNode(id)) void flow.fitView({ nodes: [{ id }], duration: 160 });
-          }} onError={setError} />
+          }} onError={setError} onPricing={setPricingSnapshotId} />
+        <ReviewPanel graph={graph} projectId={project.id} token={token} revision={runtime.revision} disabled={runtime.dirty||locked} onLocate={locateIssue} onError={setError} pricingSnapshotId={pricingSnapshotId} onPricing={setPricingSnapshotId} />
         <ValidationPanel graph={graph} catalog={catalog} issues={runtime.issues} blocked={runtime.status === 'invalid'}
           updating={runtime.status === 'dirty' || runtime.status === 'saving'} onLocate={locateIssue} />
         <details><summary><span className="studio-section-title">Phiên bản ({history.length})</span></summary>
@@ -457,6 +465,8 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
     {detail && <ServiceGuideDialog resource={detail} region={graph.region} locked={locked}
       useCase={catalog.families.find(family => family.id === detail.familyId)?.useCase}
       onDismiss={() => setDetail(undefined)} onAdd={() => add(detail)} />}
+    {analysisDialog==='compare'&&<CompareDialog projectId={project.id} token={token} versions={history} revision={runtime.revision} onDismiss={()=>setAnalysisDialog(undefined)} />}
+    {analysisDialog==='export'&&<ExportDialog projectId={project.id} token={token} versions={history} revision={runtime.revision} onDismiss={()=>setAnalysisDialog(undefined)} />}
     {dialog && <ActionDialog action={dialog} onDismiss={() => setDialog(undefined)} />}
   </main>;
 }

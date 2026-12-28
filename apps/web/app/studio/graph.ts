@@ -75,6 +75,27 @@ export function updateEntity(graph: Graph, entity: Entity) {
   return { ...graph, [field]: graph[field].map(item => item.id === entity.id ? entity : item) };
 }
 
+export function invalidateRelationCompleteness(before: Graph, after: Graph): Graph {
+  const fields = {securityGroupAssociation:'SecurityGroupAssociationsState',forwards:'TargetMembershipState'} as const;
+  const affected = new Map<string,Set<string>>();
+  for (const type of Object.keys(fields) as (keyof typeof fields)[]) {
+    const old = new Set(before.edges.filter(link=>link.type===type).map(link=>link.sourceId+'|'+link.targetId));
+    const next = new Set(after.edges.filter(link=>link.type===type).map(link=>link.sourceId+'|'+link.targetId));
+    for (const key of [...old,...next]) if (old.has(key)!==next.has(key)) {
+      const source = key.split('|')[0];
+      const changed = affected.get(source) ?? new Set<string>();
+      changed.add(fields[type]);affected.set(source,changed);
+    }
+  }
+  if (!affected.size) return after;
+  return {...after,nodes:after.nodes.map(node=>{
+    const keys=affected.get(node.id);
+    if(!keys||!node.config)return node;
+    const changed=[...keys].filter(key=>node.config?.[key]==='known');
+    return changed.length?{...node,config:{...node.config,...Object.fromEntries(changed.map(key=>[key,'unknown']))}}:node;
+  })};
+}
+
 export function removeEntity(graph: Graph, selection: string) {
   const removed = new Set([selection]);
   // The graph hierarchy is VPC → AZ → Subnet. Process descendants before clearing placement.

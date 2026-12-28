@@ -465,10 +465,57 @@ try {
   await page.getByText('Đã lưu',{exact:true}).waitFor();
   await cost.getByText('Bản nháp đã thay đổi', { exact: true }).waitFor();
   assert.equal(await cost.getByRole('button', { name: 'So sánh 1× / 2× / 5×' }).isDisabled(), true);
+  // Sprint 6: review, stale state, version comparison, validated JSON and full-graph PNG.
+  await page.getByText('Đánh giá kiến trúc',{exact:true}).click();
+  const reviewPanel=page.locator('.review-panel');
+  await reviewPanel.getByRole('button',{name:'Chạy đánh giá'}).click();
+  const ssh=reviewPanel.locator('.review-card').filter({hasText:'Chính sách SSH cho phép nguồn công khai'}).first();
+  await ssh.getByText('Cần khắc phục',{exact:true}).waitFor();
+  await ssh.getByText('Bằng chứng và chi tiết kỹ thuật',{exact:true}).click();
+  await ssh.getByRole('link',{name:'Tài liệu AWS ↗'}).waitFor();
+  await ssh.getByRole('button',{name:'Định vị tài nguyên'}).click();
+  await page.locator('.studio-selection-title').waitFor();
+  await page.getByText('Phiên bản (0)',{exact:true}).click();
+  await page.getByRole('textbox',{name:'Tên phiên bản Studio'}).fill('Review baseline');
+  await page.getByRole('button',{name:'Lưu phiên bản Studio'}).click();
+  await page.getByRole('button',{name:'Khôi phục Review baseline'}).waitFor();
+  await page.getByRole('textbox',{name:'Ngân sách hằng tháng',exact:true}).fill('15.00');
+  await page.getByText('Đã lưu',{exact:true}).waitFor();
+  await reviewPanel.getByText('Bản thiết kế đã thay đổi · cần đánh giá lại',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'So sánh',exact:true}).click();
+  const compare=page.getByRole('dialog',{name:'So sánh kiến trúc'});
+  await compare.getByRole('button',{name:'So sánh hai bản'}).click();
+  await compare.getByRole('heading',{name:'Thay đổi chi phí'}).waitFor();
+  await compare.getByRole('heading',{name:'Thay đổi workload và yêu cầu'}).waitFor();
+  await compare.getByText('Ngân sách hằng tháng',{exact:true}).waitFor();
+  await compare.getByText('Vẫn tồn tại',{exact:true}).first().waitFor();
+  await compare.getByRole('img',{name:'Bản cơ sở'}).waitFor();
+  await compare.getByRole('img',{name:'Phương án'}).waitFor();
+  if(process.env.DESIGN_SCREENSHOTS) await compare.screenshot({path:'.local/design/studio-compare-dark.png'});
+  await compare.getByRole('button',{name:'Đóng so sánh'}).click();
+  await page.getByRole('button',{name:'Chuyển sang giao diện sáng'}).click();
+  await page.getByRole('button',{name:'Xuất',exact:true}).click();
+  const exportDialog=page.getByRole('dialog',{name:'Xuất kiến trúc'});
+  const jsonDownload=page.waitForEvent('download');
+  await exportDialog.getByRole('button',{name:'Tải JSON'}).click();
+  const json=JSON.parse(await readFile(await (await jsonDownload).path(),'utf8'));
+  assert.deepEqual(json,(await api(templatePath+'/draft')).snapshot);
+  const reportDownload=page.waitForEvent('download');
+  await exportDialog.getByRole('button',{name:'Tải báo cáo JSON'}).click();
+  const analysisReport=JSON.parse(await readFile(await (await reportDownload).path(),'utf8'));
+  assert.deepEqual(analysisReport.snapshot,json);
+  assert.equal(analysisReport.analysis.review.coverage.ruleCount,8);
+  assert.equal(analysisReport.analysis.estimate.id,analysisReport.analysis.review.estimateId);
+  const pngDownload=page.waitForEvent('download');
+  await exportDialog.getByRole('button',{name:'Tải PNG'}).click();
+  const png=await readFile(await (await pngDownload).path());
+  assert.deepEqual([...png.subarray(0,8)],[137,80,78,71,13,10,26,10]);
+  assert.ok(png.readUInt32BE(16)>1000 && png.readUInt32BE(20)>500);
+  await exportDialog.getByRole('button',{name:'Đóng',exact:true}).click();
   await cleanup();
   cleanup = undefined;
   assert.deepEqual(issues, []);
-  console.log(JSON.stringify({ catalog: [12, 17], templateWorkloadPricing: true, workspacePanels: true, sharedDialogs: true, themedSelectOptions: true, serviceGuides: true, networkIcons: true, searchableInstanceTypes: true, localizedUsageFields: true, actionableValidation: true, canvas: true, dragAndDrop: true, layoutHashPreserved: true, invalidInput: true, undoRedo: true, nesting: true, reparent: true, cascadeDelete: true,
+  console.log(JSON.stringify({ catalog: [12, 17], templateWorkloadPricing: true, architectureReview: true, versionComparison: true, jsonPngExport: true, workspacePanels: true, sharedDialogs: true, themedSelectOptions: true, serviceGuides: true, networkIcons: true, searchableInstanceTypes: true, localizedUsageFields: true, actionableValidation: true, canvas: true, dragAndDrop: true, layoutHashPreserved: true, invalidInput: true, undoRedo: true, nesting: true, reparent: true, cascadeDelete: true,
     conflictRecovery: true, restore: true, stress: { nodes: 100, edges: 150, browserMountMs: render, panFps } }));
 } catch (error) {
   if (page) {

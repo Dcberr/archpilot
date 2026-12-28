@@ -51,13 +51,13 @@ export const definitions = new Map([
   [natGateway, definition({ Count: count, ConnectivityType: oneOf('public', 'private') },
     { operatingHours: hours, processedData: transfer, publicIpv4Hours: hours }, ['Count', 'ConnectivityType'], ['operatingHours', 'processedData'], 'singleSubnet')],
   [instance, definition({
-    InstanceType: pattern(/^[a-z][a-z0-9-]*\.[a-z0-9]+$/), Count: count, OperatingSystem: oneOf('Linux'), PublicIpv4Count: integer(0),
+    InstanceType: pattern(/^[a-z][a-z0-9-]*\.[a-z0-9]+$/), Count: count, OperatingSystem: oneOf('Linux'), PublicIpv4Count: integer(0), SecurityGroupAssociationsState: complete,
   }, { operatingHours: hours, publicIpv4Hours: hours }, ['InstanceType', 'Count', 'OperatingSystem'], ['operatingHours'], 'singleSubnet')],
   [volume, definition({
     VolumeType: oneOf('gp3'), Size: integer(1, 65_536), Iops: integer(3_000, 80_000), Throughput: integer(125, 2_000), Count: count,
   }, { storage, provisionedHours: hours, additionalIops: 'IOPS', additionalThroughput: 'MB/s' },
   ['VolumeType', 'Size', 'Iops', 'Throughput', 'Count'], [], 'zone')],
-  [alb, definition({ Type: oneOf('application'), Scheme: oneOf('internet-facing', 'internal'), Count: count },
+  [alb, definition({ Type: oneOf('application'), Scheme: oneOf('internet-facing', 'internal'), Count: count, TargetMembershipState: complete },
     { operatingHours: hours, lcuHours: 'LCU-hour/month', publicIpv4Hours: hours }, ['Type', 'Count'], ['operatingHours', 'lcuHours'], 'twoZones')],
   [s3, definition({
     StorageClass: oneOf('STANDARD'), PublicAccessBlock: publicAccessBlock,
@@ -76,7 +76,7 @@ export const definitions = new Map([
   [rds, definition({
     Engine: oneOf('postgres'), DBInstanceClass: pattern(/^db\.[a-z0-9-]+\.[a-z0-9]+$/), MultiAZ: boolean, StorageType: oneOf('gp2', 'gp3'),
     AllocatedStorage: integer(20, 65_536), StorageEncrypted: boolean, PubliclyAccessible: boolean, BackupRetentionPeriod: integer(0, 35),
-    Count: count, Port: integer(1150, 65_535),
+    Count: count, Port: integer(1150, 65_535), SecurityGroupAssociationsState: complete,
   }, { operatingHours: hours, provisionedHours: hours, storage, backupStorage: storage },
   ['Engine', 'DBInstanceClass', 'MultiAZ', 'StorageType', 'AllocatedStorage', 'Count'], ['operatingHours'], 'twoZones')],
   [dynamo, definition({ BillingMode: oneOf('PAY_PER_REQUEST'), TableClass: oneOf('STANDARD') },

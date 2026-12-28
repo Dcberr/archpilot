@@ -8,6 +8,8 @@ export const configCopy = new Map<string, FieldCopy>(Object.entries({
   RoutesState: { label: 'Trạng thái khai báo tuyến mạng' },
   Routes: { label: 'Danh sách tuyến mạng (JSON)' },
   IngressState: { label: 'Trạng thái khai báo quy tắc lưu lượng vào' },
+  SecurityGroupAssociationsState: { label: 'Phạm vi Security Group đã khai báo', hint: 'Chọn Đã biết khi tất cả Security Group gắn với tài nguyên trong thiết kế đã được liệt kê.' },
+  TargetMembershipState: { label: 'Phạm vi nhóm máy đích ALB', hint: 'Chọn Đã biết khi mọi nhóm EC2 đích của ALB đã được kết nối trong thiết kế.' },
   IngressRules: { label: 'Quy tắc lưu lượng vào (JSON)' },
   Count: { label: 'Số tài nguyên cùng cấu hình', hint: 'Dùng giá trị lớn hơn 1 khi một nút đại diện cho nhiều tài nguyên giống nhau.' },
   ConnectivityType: { label: 'Kiểu kết nối NAT Gateway' },

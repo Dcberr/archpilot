@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
 import { readFile, mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,12 +11,16 @@ import test from 'node:test';
 import { pool } from './database.mjs';
 
 test('HTTP project ownership, validation, CAS, idempotency, scoped versions and restore', async t => {
-  const app = spawn(process.execPath, ['--import', 'tsx', 'src/main.ts'], {
-    cwd: new URL('../apps/api/', import.meta.url),
-    env: { ...process.env, APP_PROFILE: 'local-fast', API_PORT: '18080' }, stdio: ['ignore', 'pipe', 'pipe'],
-  });
   let logs = '';
-  for (const stream of [app.stdout, app.stderr]) stream.on('data', data => { logs += data; });
+  function startApi() {
+    const child=spawn(process.execPath,['--import','tsx','src/main.ts'],{
+      cwd:new URL('../apps/api/',import.meta.url),
+      env:{...process.env,APP_PROFILE:'local-fast',API_PORT:'18080'},stdio:['ignore','pipe','pipe'],
+    });
+    for (const stream of [child.stdout,child.stderr]) stream.on('data',data=>{logs+=data;});
+    return child;
+  }
+  let app=startApi();
   t.after(async () => {
     app.kill();
     await pool.end();
@@ -126,6 +131,69 @@ test('HTTP project ownership, validation, CAS, idempotency, scoped versions and 
 
 
 
+  // Sprint 6 review, version comparison, ownership and snapshot export.
+  const basePath = '/projects/'+copied.id;
+  const reviewPath = basePath+'/reviews';
+  const manifest = await api('/catalog/rulesets/sprint6-v1/rules',200);
+  assert.equal(manifest.items.length,8);
+  const review = await api(reviewPath,201,{method:'POST',body:{expectedRevision:movedDraft.revision,estimateId:moved.id}});
+  assert.equal(review.coverage.ruleCount,8);
+  assert.ok(review.findings.some(item=>item.ruleId==='SEC-02'));
+  assert.ok(review.results.some(item=>item.status==='unknown'));
+  assert.equal((await api(reviewPath,201,{method:'POST',body:{expectedRevision:movedDraft.revision,estimateId:moved.id}})).id,review.id);
+  assert.equal((await api(reviewPath+'/'+review.id,200)).stale,false);
+  assert.equal((await api(reviewPath,200)).review.id,review.id);
+  await api(reviewPath,404,{actor:'dev-bob'});
+  await api(reviewPath+'/'+review.id,404,{actor:'dev-bob'});
+  await api(reviewPath,409,{method:'POST',body:{expectedRevision:999}});
+  await api(reviewPath,404,{method:'POST',body:{expectedRevision:movedDraft.revision,estimateId:'other'}});
+  await api(reviewPath,400,{method:'POST',body:{expectedRevision:movedDraft.revision,ruleSetVersion:'unknown'}});
+  const savedVersion = await api(basePath+'/versions',201,{method:'POST',body:{expectedRevision:movedDraft.revision,name:'Review baseline'}});
+  const improved = structuredClone(movedDraft.snapshot);
+  improved.nodes.find(node=>node.id==='app-sg').config.IngressRules=[];
+  for(const id of ['app-a','app-b']) improved.nodes.find(node=>node.id===id).config.SecurityGroupAssociationsState='known';
+  const candidate = await api(basePath+'/draft',200,{method:'PUT',body:{expectedRevision:movedDraft.revision,snapshot:improved}});
+  const historical = await api(reviewPath+'/'+review.id,200);
+  assert.equal(historical.stale,true);
+  assert.deepEqual(historical.results,review.results);
+  await api(reviewPath,409,{method:'POST',body:{expectedRevision:candidate.revision,estimateId:moved.id}});
+  const compareInput = {baseline:{versionId:savedVersion.id},candidate:{expectedRevision:candidate.revision}};
+  const comparison = await api(basePath+'/compare',201,{method:'POST',body:compareInput});
+  assert.ok(comparison.changes.some(change=>change.id==='app-sg'&&change.change==='modified'));
+  assert.ok(comparison.findings.some(change=>change.ruleId==='SEC-02'&&change.change==='resolved'));
+  assert.equal(comparison.baseline.estimate.pricingSnapshotId,comparison.candidate.estimate.pricingSnapshotId);
+  assert.equal(comparison.baseline.review.ruleSetVersion,comparison.candidate.review.ruleSetVersion);
+  assert.equal((await api(basePath+'/draft',200)).revision,candidate.revision);
+  await api(basePath+'/compare',404,{actor:'dev-bob',method:'POST',body:compareInput});
+  const exported = await api(basePath+'/export?versionId='+savedVersion.id,200);
+  assert.deepEqual(exported,movedDraft.snapshot);
+  const report = await api(basePath+'/export?format=report&versionId='+savedVersion.id,200);
+  assert.deepEqual(report.snapshot,exported);
+  assert.equal(report.analysis.review.semanticHash,review.semanticHash);
+  assert.equal(report.analysis.estimate.id,report.analysis.review.estimateId);
+  assert.equal(report.reportVersion,'1.0');
+  await api(basePath+'/export?expectedRevision='+candidate.revision,404,{actor:'dev-bob'});
+  await api(basePath+'/export?expectedRevision='+movedDraft.revision,409);
+  assert.equal((await api(basePath+'/export?expectedRevision='+candidate.revision,200)).schemaVersion,'1.0');
+  await api(basePath+'/versions/'+savedVersion.id+'/restore',200,{method:'POST',body:{expectedRevision:candidate.revision}});
+  assert.equal((await api(reviewPath+'/'+review.id,200)).stale,false);
+  await assert.rejects(pool.query('UPDATE architecture_reviews SET result=result WHERE project_id=$1 AND id=$2',[copied.id,review.id]));
+  // Restart the test API and re-read the immutable review and restored graph from PostgreSQL.
+  const stopped=once(app,'exit');app.kill();await stopped;
+  app=startApi();
+  let healthy=false;
+  for(let attempt=0;attempt<60&&!healthy;attempt++) {
+    healthy=await fetch(origin+'/health/ready').then(response=>response.ok).catch(()=>false);
+    if(!healthy)await setTimeout(100);
+  }
+  assert.ok(healthy,logs);
+  const persisted=await api(reviewPath+'/'+review.id,200);
+  assert.deepEqual(persisted.results,review.results);
+  assert.equal(persisted.stale,false);
+  assert.deepEqual((await api(basePath+'/draft',200)).snapshot,movedDraft.snapshot);
+  console.log('Sprint 6 API restart and restore rehearsal passed.');
+  console.log('Sprint 6 review/compare/export: idempotency, ownership, revision, stable finding transitions, immutable history and restore passed.');
+
   assert.ok(Number(foundation.knownMonthlySubtotal) > 0);
   assert.ok((await api('/catalog/sources', 200)).evidence.length === 32);
   // Publish a differently ordered copy of the same captured prices. The old snapshot must remain readable.
@@ -136,6 +204,7 @@ test('HTTP project ownership, validation, CAS, idempotency, scoped versions and 
     await pool.query("INSERT INTO data_releases(kind,id,payload) VALUES ('pricing',$1,$2) ON CONFLICT DO NOTHING",[newId,JSON.stringify(reordered)]);
     await pool.query("UPDATE data_release_pointers SET release_id=$1 WHERE kind='pricing'",[newId]);
     const latest = await api('/projects/' + copied.id + '/estimate-foundation',200);
+    assert.equal((await api(reviewPath+'/'+review.id,200)).stale,true);
     assert.equal(latest.pricingSnapshotId,newId);
     assert.equal((await api('/projects/' + copied.id + '/estimate-foundation?pricingSnapshotId=' + foundation.pricingSnapshotId,200)).pricingSnapshotId,foundation.pricingSnapshotId);
   } finally {

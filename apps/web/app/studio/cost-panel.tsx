@@ -62,9 +62,9 @@ function CostStatusBadge({ status }: { status: CostStatus }) {
   return <StatusBadge tone={tone}>{label}</StatusBadge>;
 }
 
-export function CostPanel({ projectId, token, revision, dirty, locked, resourceName, onSelect, onError }: {
+export function CostPanel({ projectId, token, revision, dirty, locked, resourceName, onSelect, onError, onPricing }: {
   projectId: string; token: string; revision: number; dirty: boolean; locked: boolean;
-  resourceName: (id: string) => string; onSelect: (id: string, focus?: boolean) => void; onError: (message: string) => void;
+  resourceName: (id: string) => string; onSelect: (id: string, focus?: boolean) => void; onError: (message: string) => void; onPricing?: (id:string) => void;
 }) {
   const [estimate, setEstimate] = useState<CostResult>();
   const [scenarios, setScenarios] = useState<ScenarioResult>();
@@ -76,7 +76,8 @@ export function CostPanel({ projectId, token, revision, dirty, locked, resourceN
     setPending('estimate');
     onError('');
     try {
-      setEstimate(await studioApi<CostResult>(endpoint, token, 'POST', {}));
+      const result=await studioApi<CostResult>(endpoint, token, 'POST', {expectedRevision:revision});
+      setEstimate(result); onPricing?.(result.pricingSnapshotId);
       setScenarios(undefined);
     } catch (error) { onError(String(error)); }
     finally { setPending(undefined); }

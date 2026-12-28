@@ -7,6 +7,7 @@ type SelectProps = {
   children: ReactNode;
   id?: string;
   name?: string;
+  disabled?: boolean;
   searchLabel?: string;
   allowCustom?: (value: string) => boolean;
   value?: string;
@@ -16,7 +17,20 @@ type SelectProps = {
   'aria-describedby'?: string;
 };
 
-export function Select({ children, id: triggerId, name, value, defaultValue, onValueChange, searchLabel, allowCustom,
+function positionMenu(button: HTMLButtonElement, menu: HTMLSpanElement, choiceCount: number) {
+  const { left, top, bottom, width } = button.getBoundingClientRect();
+  const gap = 4;
+  const below = window.innerHeight - bottom - gap * 2;
+  const above = top - gap * 2;
+  const flip = below < Math.min(240, choiceCount * 36 + 8) && above > below;
+  menu.style.left = left + 'px';
+  menu.style.width = width + 'px';
+  menu.style.maxHeight = Math.max(0, Math.min(280, flip ? above : below)) + 'px';
+  menu.style.top = flip ? 'auto' : bottom + gap + 'px';
+  menu.style.bottom = flip ? window.innerHeight - top + gap + 'px' : 'auto';
+}
+
+export function Select({ children, id: triggerId, name, value, defaultValue, onValueChange, searchLabel, allowCustom, disabled,
   'aria-label': label, 'aria-describedby': description }: SelectProps) {
   const [query, setQuery] = useState('');
   const choices = Children.toArray(children).flatMap(child => {
@@ -44,18 +58,19 @@ export function Select({ children, id: triggerId, name, value, defaultValue, onV
 
   useEffect(() => {
     if (!open) return;
-    function closeOnLayout(event: Event) {
+    function positionOnLayout(event: Event) {
       const menu = popup.current;
-      if (!menu || (event.target instanceof Node && menu.contains(event.target))) return;
-      if (menu.matches(':popover-open')) menu.hidePopover();
+      const button = trigger.current;
+      if (!menu || !button || (event.target instanceof Node && menu.contains(event.target))) return;
+      if (menu.matches(':popover-open')) positionMenu(button,menu,choices.length);
     }
-    window.addEventListener('scroll', closeOnLayout, true);
-    window.addEventListener('resize', closeOnLayout);
+    window.addEventListener('scroll', positionOnLayout, true);
+    window.addEventListener('resize', positionOnLayout);
     return () => {
-      window.removeEventListener('scroll', closeOnLayout, true);
-      window.removeEventListener('resize', closeOnLayout);
+      window.removeEventListener('scroll', positionOnLayout, true);
+      window.removeEventListener('resize', positionOnLayout);
     };
-  }, [open]);
+  }, [open,choices.length]);
 
   useEffect(() => {
     if (open && active >= 0) {
@@ -73,16 +88,7 @@ export function Select({ children, id: triggerId, name, value, defaultValue, onV
     const menu = popup.current;
     const button = trigger.current;
     if (!menu || !button || button.matches(':disabled') || !enabled.length) return;
-    const { left, top, bottom, width } = button.getBoundingClientRect();
-    const gap = 4;
-    const below = window.innerHeight - bottom - gap * 2;
-    const above = top - gap * 2;
-    const flip = below < Math.min(240, choices.length * 36 + 8) && above > below;
-    menu.style.left = left + 'px';
-    menu.style.width = width + 'px';
-    menu.style.maxHeight = Math.max(0, Math.min(280, flip ? above : below)) + 'px';
-    menu.style.top = flip ? 'auto' : bottom + gap + 'px';
-    menu.style.bottom = flip ? window.innerHeight - top + gap + 'px' : 'auto';
+    positionMenu(button,menu,choices.length);
     menu.showPopover();
     setOpen(true);
     setActive(index);
@@ -154,13 +160,13 @@ export function Select({ children, id: triggerId, name, value, defaultValue, onV
     <button type="button" id={triggerId} ref={trigger} className="ap-select-trigger" role="combobox"
       aria-label={label} aria-describedby={description} aria-expanded={open} aria-controls={id}
       aria-activedescendant={searchLabel ? undefined : activeId}
-      disabled={!choices.some(choice => !choice.disabled)} onKeyDown={keyboard}
+      disabled={disabled || !choices.some(choice => !choice.disabled)} onKeyDown={keyboard}
       onBlur={event => { if (!popup.current?.contains(event.relatedTarget)) close(); }}
       onClick={() => { if (open) close(); else show(); }}>
       <span className="ap-select-value">{choices[current]?.label || 'Chọn mục'}</span>
       <span className="ap-select-chevron" aria-hidden="true" />
     </button>
-    {name && <input type="hidden" name={name} value={choices[current]?.value ?? ''} disabled={current < 0} />}
+    {name && <input type="hidden" name={name} value={choices[current]?.value ?? ''} disabled={disabled || current < 0} />}
     <span ref={popup} id={searchLabel ? undefined : id} popover="auto" role={searchLabel ? undefined : 'listbox'}
       aria-label={searchLabel ? undefined : label ?? 'Tùy chọn'} className="ap-select-menu" data-searchable={Boolean(searchLabel)}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}

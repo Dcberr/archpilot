@@ -237,3 +237,6 @@ export function validateGraph(snapshot, resolvedCatalog = serviceCatalog) {
 export { listTemplates, templateCopy } from './templates.mjs';
 export { seedPrices, validatePriceRows, lookupPrice, estimateFoundation, estimateScenarios, tierCharge } from './pricing.mjs';
 export { seedCatalog, validateCandidate } from './releases.mjs';
+
+export { reviewArchitecture, ruleDefinitions, ruleSetVersion, ruleManifest } from './rules.mjs';
+export { compareArchitecture, findingDelta } from './compare.mjs';

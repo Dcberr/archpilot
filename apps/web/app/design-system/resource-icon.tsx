@@ -34,18 +34,23 @@ function NetworkBoundaryIcon({ kind }: { kind: 'subnet' | 'availability-zone' })
   </svg>;
 }
 
-export function ResourceIcon({ resourceType, familyId, fallback = 'EXT', subnetType }: {
-  resourceType?: string; familyId?: string; fallback?: string; subnetType?: unknown;
-}) {
-  const { theme } = useTheme();
+export function resourceIconPath(resourceType: string | undefined, subnetType: unknown, theme: string, familyId?: string) {
   const isSubnet = resourceType === 'AWS::EC2::Subnet';
   const asset = isSubnet && (subnetType === 'public' || subnetType === 'private') ? 'subnet-' + subnetType as Asset
     : resourceType === 'AWS::EC2::SecurityGroup' ? ('general-shield-' + theme) as Asset
     : resourceType ? (Object.hasOwn(resources, resourceType) ? resources[resourceType] : undefined)
     : familyId && Object.hasOwn(manifest.assets, familyId) ? familyId as Asset : undefined;
-  const boundary = !asset && (isSubnet ? 'subnet' : resourceType === 'logical:az' ? 'availability-zone' : undefined);
+  return asset ? '/aws-icons/' + manifest.assets[asset].file : undefined;
+}
+
+export function ResourceIcon({ resourceType, familyId, fallback = 'EXT', subnetType }: {
+  resourceType?: string; familyId?: string; fallback?: string; subnetType?: unknown;
+}) {
+  const { theme } = useTheme();
+  const asset = resourceIconPath(resourceType,subnetType,theme,familyId);
+  const boundary = !asset && (resourceType === 'AWS::EC2::Subnet' ? 'subnet' : resourceType === 'logical:az' ? 'availability-zone' : undefined);
   return <span className="ap-resource-icon" data-rendering={asset || boundary ? 'graphic' : 'text'} aria-hidden="true">
-    {asset ? <img src={'/aws-icons/' + manifest.assets[asset].file} alt="" width={28} height={28} draggable={false} />
+    {asset ? <img src={asset} alt="" width={28} height={28} draggable={false} />
       : boundary ? <NetworkBoundaryIcon kind={boundary} /> : fallback}
   </span>;
 }

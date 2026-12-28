@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import {
-  ArgumentsHost, BadRequestException, Body, Catch, Controller, Delete, Get, Headers, HttpCode,
+  ArgumentsHost, BadRequestException, Body, Catch, ConflictException, Controller, Delete, Get, Headers, HttpCode, UnprocessableEntityException,
   HttpException, Module, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Put, Query, ServiceUnavailableException,
 } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
@@ -10,7 +10,7 @@ import { Pool } from 'pg';
 import { identity } from './auth.js';
 import { loadConfig } from './config.js';
 import { ProjectService } from './projects.js';
-import { listTemplates, estimateFoundation, estimateScenarios, digest, validateGraph, lookupPrice, regions, type Region, type Snapshot } from '@archpilot/model';
+import { listTemplates, estimateFoundation, estimateScenarios, digest, validateGraph, lookupPrice, regions, snapshotHashes, reviewArchitecture, ruleDefinitions, ruleSetVersion, ruleManifest, compareArchitecture, type Region, type Snapshot } from '@archpilot/model';
 import { catalogFor, catalogEvidence, pricingFor } from './data-releases.js';
 
 const config = loadConfig();
@@ -48,7 +48,8 @@ class HealthController {
   @Get('health/ready')
   async ready() {
     try {
-      await pool.query("SELECT '[1]'::vector FROM schema_migrations WHERE name='001-foundation.sql'");
+      const ready = await pool.query("SELECT '[1]'::vector FROM schema_migrations WHERE name='006-ruleset-registry.sql'");
+      if (!ready.rowCount) throw new Error('Schema migration required.');
       return { status: 'ok', profile: config.profile };
     } catch {
       throw new ServiceUnavailableException('Database not ready.');
@@ -91,11 +92,11 @@ class ProjectController {
 
   private async costRun(owner: string, id: string, input: Record<string, unknown>, scenarios: boolean) {
     if (input.pricingSnapshotId !== undefined && typeof input.pricingSnapshotId !== 'string') throw new BadRequestException('Invalid pricing snapshot');
-    const draft = await projects.draft(owner,id);
+    const draft = await this.analysisSnapshot(owner,id,input);
     const catalog = await catalogFor(pool,draft.snapshot.catalogVersion);
     if (!validateGraph(draft.snapshot,catalog).valid) throw new BadRequestException('Invalid architecture');
     const pricing = await pricingFor(pool,input.pricingSnapshotId as string | undefined);
-    const calculation = { semanticHash:draft.semanticHash, workloadHash:draft.workloadHash,
+    const calculation = { region:draft.snapshot.region, semanticHash:draft.semanticHash, workloadHash:draft.workloadHash,
       catalogVersion:catalog.version, pricingSnapshotId:pricing.id, calculatorVersion:'sprint5-v1', mappingVersion:'sprint5-v1',
       currency:'USD', monthHours:'730', scenario:scenarios ? 'traffic-1-2-5' : 'baseline' };
     const context = { ...calculation, calculationHash:digest(calculation),snapshotId:draft.snapshotId,revision:draft.revision };
@@ -113,6 +114,102 @@ class ProjectController {
     const inserted = await pool.query('INSERT INTO cost_estimates(project_id,id,snapshot_id,context,result) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING result',
       [id,estimateId,draft.snapshotId,JSON.stringify(context),JSON.stringify(result)]);
     return inserted.rows[0]?.result ?? (await pool.query('SELECT result FROM cost_estimates WHERE project_id=$1 AND id=$2',[id,estimateId])).rows[0].result;
+  }
+
+  private async analysisSnapshot(owner: string, id: string, input: Record<string, unknown>) {
+    if (input.versionId !== undefined) {
+      if (typeof input.versionId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.versionId)) throw new BadRequestException('Invalid version ID.');
+      const saved = await projects.version(owner,id,input.versionId);
+      return { ...saved,...snapshotHashes(saved.snapshot as Snapshot) };
+    }
+    const draft = await projects.draft(owner,id);
+    if (input.expectedRevision !== undefined && input.expectedRevision !== draft.revision) throw new ConflictException('Draft revision changed.');
+    return draft;
+  }
+
+  private async reviewRun(owner: string, id: string, input: Record<string, unknown>) {
+    const draft = await this.analysisSnapshot(owner,id,input);
+    const graph = draft.snapshot as Snapshot;
+    const catalog = await catalogFor(pool,graph.catalogVersion);
+    const validation = validateGraph(graph,catalog);
+    if (!validation.valid) throw new UnprocessableEntityException({code:'INVALID_ARCHITECTURE',details:validation});
+    if (input.ruleSetVersion !== undefined && input.ruleSetVersion !== ruleSetVersion) throw new BadRequestException('Unsupported ruleset.');
+    const manifest = (await pool.query('SELECT checksum FROM ruleset_versions WHERE id=$1',[ruleSetVersion])).rows[0];
+    if (manifest && manifest.checksum !== digest(ruleManifest)) throw new ServiceUnavailableException('Ruleset publication does not match this engine.');
+    let estimate;
+    if (input.estimateId !== undefined) {
+      if (typeof input.estimateId !== 'string') throw new BadRequestException('Invalid estimate ID.');
+      estimate = (await pool.query('SELECT result FROM cost_estimates WHERE project_id=$1 AND id=$2',[id,input.estimateId])).rows[0]?.result;
+      if (!estimate) throw new NotFoundException('Cost estimate not found.');
+      if (estimate.semanticHash !== draft.semanticHash || estimate.catalogVersion !== graph.catalogVersion || estimate.scenario !== 'baseline') throw new ConflictException('Estimate is incompatible with the selected snapshot.');
+    }
+    const context = {snapshotId:draft.snapshotId,revision:draft.revision,semanticHash:draft.semanticHash,catalogVersion:graph.catalogVersion,ruleSetVersion,estimateId:estimate?.id??null,pricingSnapshotId:estimate?.pricingSnapshotId??null};
+    const reviewId = digest(context);
+    const cached = (await pool.query('SELECT result FROM architecture_reviews WHERE project_id=$1 AND id=$2',[id,reviewId])).rows[0];
+    if (cached) return cached.result;
+    const result = {...reviewArchitecture(graph,estimate),...context,id:reviewId,createdAt:new Date().toISOString()};
+    const inserted = await pool.query('INSERT INTO architecture_reviews(project_id,id,snapshot_id,context,result) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING result',[id,reviewId,draft.snapshotId,JSON.stringify(context),JSON.stringify(result)]);
+    return inserted.rows[0]?.result ?? (await pool.query('SELECT result FROM architecture_reviews WHERE project_id=$1 AND id=$2',[id,reviewId])).rows[0].result;
+  }
+
+  @Post('projects/:id/reviews')
+  async review(@Headers('authorization') auth: string, @Param('id',ParseUUIDPipe) id: string, @Body() body: unknown) {
+    const input = object(body);
+    if (input.versionId === undefined && !Number.isInteger(input.expectedRevision)) throw new BadRequestException('Expected revision is required.');
+    return this.reviewRun(await act(auth),id,input);
+  }
+
+  @Get('projects/:id/reviews')
+  async latestReview(@Headers('authorization') auth: string, @Param('id',ParseUUIDPipe) id: string) {
+    const draft = await projects.draft(await act(auth),id);
+    const row = (await pool.query('SELECT result FROM architecture_reviews WHERE project_id=$1 ORDER BY created_at DESC,id DESC LIMIT 1',[id])).rows[0];
+    if (!row) return {review:null};
+    return {review:await this.withReviewFreshness(row.result,draft.semanticHash)};
+  }
+
+  private async withReviewFreshness(result: {semanticHash:string;ruleSetVersion:string;pricingSnapshotId:string|null},semanticHash:string) {
+    const pricing = await pricingFor(pool);
+    return {...result,stale:result.semanticHash!==semanticHash || result.ruleSetVersion!==ruleSetVersion || Boolean(result.pricingSnapshotId && result.pricingSnapshotId!==pricing.id)};
+  }
+
+  @Get('projects/:id/reviews/:reviewId')
+  async getReview(@Headers('authorization') auth: string, @Param('id',ParseUUIDPipe) id: string, @Param('reviewId') reviewId: string) {
+    const draft = await projects.draft(await act(auth),id);
+    const row = (await pool.query('SELECT result FROM architecture_reviews WHERE project_id=$1 AND id=$2',[id,reviewId])).rows[0];
+    if (!row) throw new NotFoundException('Architecture review not found.');
+    return this.withReviewFreshness(row.result,draft.semanticHash);
+  }
+
+  @Post('projects/:id/compare')
+  async compare(@Headers('authorization') auth: string, @Param('id',ParseUUIDPipe) id: string, @Body() body: unknown) {
+    const owner = await act(auth);
+    const input = object(body);
+    const baseline = object(input.baseline), candidate = object(input.candidate);
+    if ([baseline,candidate].some(ref=>ref.versionId===undefined && !Number.isInteger(ref.expectedRevision))) throw new BadRequestException('Specify a saved version or expected draft revision.');
+    const a = await this.analysisSnapshot(owner,id,baseline), b = await this.analysisSnapshot(owner,id,candidate);
+    const pricing = await pricingFor(pool);
+    // Recompute both against one pinned pricing capture; expected revisions prevent a concurrent draft edit changing the comparison.
+    const ae = await this.costRun(owner,id,{...baseline,pricingSnapshotId:pricing.id},false);
+    const be = await this.costRun(owner,id,{...candidate,pricingSnapshotId:pricing.id},false);
+    const ar = await this.reviewRun(owner,id,{...baseline,estimateId:ae.id});
+    const br = await this.reviewRun(owner,id,{...candidate,estimateId:be.id});
+    return {...compareArchitecture(a.snapshot,b.snapshot,ae,be,ar,br),baseline:{snapshot:a.snapshot,revision:a.revision,estimate:ae,review:ar},candidate:{snapshot:b.snapshot,revision:b.revision,estimate:be,review:br},pricingSnapshotId:pricing.id,ruleSetVersion};
+  }
+
+  @Get('projects/:id/export')
+  async exportSnapshot(@Headers('authorization') auth: string, @Param('id',ParseUUIDPipe) id: string, @Query('versionId') versionId?: string, @Query('expectedRevision') revision?: string, @Query('format') format?: string) {
+    const draft = await this.analysisSnapshot(await act(auth),id,{versionId,expectedRevision:revision===undefined?undefined:Number(revision)});
+    const validation = validateGraph(draft.snapshot,await catalogFor(pool,draft.snapshot.catalogVersion));
+    if (!validation.valid) throw new UnprocessableEntityException({code:'INVALID_ARCHITECTURE',details:validation});
+    if (format === 'report') {
+      const latestReview = (await pool.query('SELECT result FROM architecture_reviews WHERE project_id=$1 AND snapshot_id=$2 ORDER BY created_at DESC,id DESC LIMIT 1',[id,draft.snapshotId])).rows[0]?.result??null;
+      const estimate = latestReview?.estimateId
+        ? (await pool.query('SELECT result FROM cost_estimates WHERE project_id=$1 AND id=$2',[id,latestReview.estimateId])).rows[0]?.result??null
+        : (await pool.query("SELECT result FROM cost_estimates WHERE project_id=$1 AND snapshot_id=$2 AND context->>'scenario'='baseline' ORDER BY created_at DESC,id DESC LIMIT 1",[id,draft.snapshotId])).rows[0]?.result??null;
+      return {reportVersion:'1.0',snapshot:draft.snapshot,snapshotId:draft.snapshotId,revision:draft.revision,analysis:{review:latestReview,estimate}};
+    }
+    if (format!==undefined && format!=='graph') throw new BadRequestException('Unsupported export format.');
+    return draft.snapshot;
   }
 
   @Post('projects/:id/cost-estimates')
@@ -197,6 +294,21 @@ class ProjectController {
 
 @Controller('api/v1/catalog')
 class CatalogController {
+  @Get('rulesets')
+  async rulesets(@Headers('authorization') auth: string) {
+    await act(auth);
+    const rows = (await pool.query('SELECT id,manifest,published_at FROM ruleset_versions ORDER BY published_at DESC')).rows;
+    return {items:rows.length?rows.map(row=>({version:row.id,ruleCount:row.manifest.rules.length,publishedAt:row.published_at})):[{version:ruleSetVersion,ruleCount:ruleDefinitions.length}]};
+  }
+
+  @Get('rulesets/:version/rules')
+  async rules(@Headers('authorization') auth: string, @Param('version') version: string) {
+    await act(auth);
+    const row = (await pool.query('SELECT manifest FROM ruleset_versions WHERE id=$1',[version])).rows[0];
+    if (!row && version!==ruleSetVersion) throw new NotFoundException('Ruleset not found.');
+    return {version,items:row?.manifest.rules??ruleDefinitions};
+  }
+
   @Get('services')
   async list(@Headers('authorization') auth: string, @Query('version') version?: string, @Query('region') region?: string) {
     await act(auth);
