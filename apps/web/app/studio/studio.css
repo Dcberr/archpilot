@@ -228,3 +228,14 @@
 .compare-properties dd { display: grid; grid-template-columns: auto minmax(0,1fr); gap: var(--space-1) var(--space-2); margin: 0; }
 .compare-properties .compare-value { overflow-wrap: anywhere; white-space: pre-wrap; font-size: var(--text-xs); }
 @media (max-width: 680px) { .compare-selectors { grid-template-columns: 1fr; } }
+
+.agent-content,.agent-history,.agent-turn,.agent-message { display: grid; gap: var(--space-2); min-width: 0; }
+.agent-context,.agent-prompts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.agent-history { max-height: min(65dvh,640px); overflow: auto; }
+.agent-history:empty { display: none; }
+.agent-message { padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow-wrap: anywhere; }
+.agent-message.user { background: var(--color-primary-soft); }
+.agent-message.assistant { background: var(--color-surface); }
+.agent-message p,.agent-message h4 { margin: 0; white-space: pre-wrap; }
+.agent-message li small { display: block; }
+.agent-evidence pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--text-xs); max-height: 240px; overflow: auto; }

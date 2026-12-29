@@ -23,7 +23,9 @@ jobs:
       - run: docker compose up -d --wait --wait-timeout 90 db
       - run: pnpm db:migrate
       - run: pnpm data:publish
+      - run: pnpm kb:publish
       - run: pnpm test:integration
+      - run: pnpm test:agent
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - name: Floci provider and Studio browser smoke

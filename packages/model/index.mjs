@@ -240,3 +240,7 @@ export { seedCatalog, validateCandidate } from './releases.mjs';
 
 export { reviewArchitecture, ruleDefinitions, ruleSetVersion, ruleManifest } from './rules.mjs';
 export { compareArchitecture, findingDelta } from './compare.mjs';
+export { knowledgeChunks, knowledgeVersion, fixtureEmbedding, words, vectorLiteral, fuseRankings, validCitations, conflictingClaims } from './knowledge.mjs';
+export { localOllamaOrigin, localModelName, ollamaRequest, ollamaModel, ollamaEmbeddings } from './ollama.mjs';
+export { agentTools, validateTool, compileProposal } from './agent-contracts.mjs';
+export { toolOutputSchemas, validateToolOutput } from './agent-output.mjs';

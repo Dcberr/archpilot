@@ -9,6 +9,7 @@ export FLOCI_PORT="${FLOCI_PORT:-4566}"
 export FLOCI_ENDPOINT="http://127.0.0.1:$FLOCI_PORT"
 export APP_ORIGIN="http://127.0.0.1:${WEB_PORT:-3000}"
 export FLOCI_BEDROCK_MODE=stub
+export AGENT_PROVIDER=mock
 unset OLLAMA_CHAT_MODEL OLLAMA_EMBED_MODEL
 
 # Keep seed configuration and emulator state isolated from interactive local profiles.
@@ -52,6 +53,7 @@ pids+=("$floci_pid")
 ready Floci "$floci_pid" "$FLOCI_ENDPOINT/_floci/health"
 node scripts/floci-seed.mjs
 node --env-file="$FLOCI_ENV_FILE" scripts/providers.mjs
+node --env-file="$FLOCI_ENV_FILE" scripts/agent-floci-smoke.mjs
 
 APP_PROFILE=local-integration node --env-file="$FLOCI_ENV_FILE" apps/api/dist/main.js > "$smoke_dir/api.log" 2>&1 &
 api_pid=$!

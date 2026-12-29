@@ -19,6 +19,7 @@ import { studioApi } from './api';
 import { addEntity, compatibleParent, entities, getEntity, groupType, id, invalidateRelationCompleteness, parentOf, placeIn, relationOptions, removeEntity, updateEntity, world } from './graph';
 import { CostPanel } from './cost-panel';
 import { ReviewPanel } from './review-panel';
+import { AgentPanel } from './agent-panel';
 import { CompareDialog, ExportDialog } from './compare-panel';
 import { ServiceGuideDialog, ServiceLibraryItem } from './service-library-item';
 import { ValidationPanel } from './validation-panel';
@@ -442,6 +443,7 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
             setSelected(id);
             if (focus && flow.getNode(id)) void flow.fitView({ nodes: [{ id }], duration: 160 });
           }} onError={setError} onPricing={setPricingSnapshotId} />
+        <AgentPanel projectId={project.id} token={token} revision={runtime.revision} disabled={runtime.dirty||locked} selectedId={active?.id} selectedLabel={active?.label} />
         <ReviewPanel graph={graph} projectId={project.id} token={token} revision={runtime.revision} disabled={runtime.dirty||locked} onLocate={locateIssue} onError={setError} pricingSnapshotId={pricingSnapshotId} onPricing={setPricingSnapshotId} />
         <ValidationPanel graph={graph} catalog={catalog} issues={runtime.issues} blocked={runtime.status === 'invalid'}
           updating={runtime.status === 'dirty' || runtime.status === 'saving'} onLocate={locateIssue} />

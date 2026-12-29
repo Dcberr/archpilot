@@ -512,10 +512,30 @@ try {
   assert.deepEqual([...png.subarray(0,8)],[137,80,78,71,13,10,26,10]);
   assert.ok(png.readUInt32BE(16)>1000 && png.readUInt32BE(20)>500);
   await exportDialog.getByRole('button',{name:'Đóng',exact:true}).click();
+  // Sprint 7 Agent fixture on the production Studio and persisted SSE API.
+  await page.getByText('Trợ lý kiến trúc AI',{exact:true}).click();
+  const agentPanel=page.locator('.agent-panel');
+  await agentPanel.getByRole('textbox',{name:'Tin nhắn trợ lý'}).fill('Đánh giá rủi ro và chi phí RDS');
+  await agentPanel.getByRole('button',{name:'Gửi yêu cầu'}).click();
+  await agentPanel.getByRole('heading',{name:'Chi phí đã tính',exact:true}).waitFor({timeout:30_000});
+  await agentPanel.getByRole('heading',{name:'Kết quả đánh giá',exact:true}).waitFor();
+  await agentPanel.getByText(/Nguồn tham khảo \(\d+\)/).waitFor();
+  await agentPanel.getByText(/Nguồn tham khảo \(\d+\)/).click();
+  assert.ok(await agentPanel.getByRole('link').first().isVisible());
+  assert.deepEqual((await api(templatePath+'/draft')).snapshot,json);
+  await agentPanel.getByRole('textbox',{name:'Tin nhắn trợ lý'}).fill('Bật MultiAZ cho RDS');
+  await agentPanel.getByRole('button',{name:'Gửi yêu cầu'}).click();
+  const preview=agentPanel.locator('.agent-evidence').filter({has:page.getByRole('heading',{name:'Phương án xem trước',exact:true})});
+  await preview.getByText('Bản xem trước',{exact:true}).waitFor({timeout:30_000});
+  await preview.getByText(/hạng mục|chưa tính/).waitFor();
+  assert.deepEqual((await api(templatePath+'/draft')).snapshot,json);
+  assert.equal(await agentPanel.getByRole('button',{name:'Áp dụng',exact:true}).count(),0);
+  if(process.env.DESIGN_SCREENSHOTS)await agentPanel.screenshot({path:'.local/design/studio-agent-light.png'});
+
   await cleanup();
   cleanup = undefined;
   assert.deepEqual(issues, []);
-  console.log(JSON.stringify({ catalog: [12, 17], templateWorkloadPricing: true, architectureReview: true, versionComparison: true, jsonPngExport: true, workspacePanels: true, sharedDialogs: true, themedSelectOptions: true, serviceGuides: true, networkIcons: true, searchableInstanceTypes: true, localizedUsageFields: true, actionableValidation: true, canvas: true, dragAndDrop: true, layoutHashPreserved: true, invalidInput: true, undoRedo: true, nesting: true, reparent: true, cascadeDelete: true,
+  console.log(JSON.stringify({ catalog: [12, 17], templateWorkloadPricing: true, architectureReview: true, agentConversation: true, agentProposal: true, versionComparison: true, jsonPngExport: true, workspacePanels: true, sharedDialogs: true, themedSelectOptions: true, serviceGuides: true, networkIcons: true, searchableInstanceTypes: true, localizedUsageFields: true, actionableValidation: true, canvas: true, dragAndDrop: true, layoutHashPreserved: true, invalidInput: true, undoRedo: true, nesting: true, reparent: true, cascadeDelete: true,
     conflictRecovery: true, restore: true, stress: { nodes: 100, edges: 150, browserMountMs: render, panFps } }));
 } catch (error) {
   if (page) {

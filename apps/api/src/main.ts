@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import {
   ArgumentsHost, BadRequestException, Body, Catch, ConflictException, Controller, Delete, Get, Headers, HttpCode, UnprocessableEntityException,
-  HttpException, Module, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Put, Query, ServiceUnavailableException,
+  HttpException, Module, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Put, Query, Req, Res, ServiceUnavailableException,
 } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { json, type Request, type Response, type NextFunction } from 'express';
@@ -10,6 +10,8 @@ import { Pool } from 'pg';
 import { identity } from './auth.js';
 import { loadConfig } from './config.js';
 import { ProjectService } from './projects.js';
+import { AgentService } from './agent/service.js';
+import { setTimeout as delay } from 'node:timers/promises';
 import { listTemplates, estimateFoundation, estimateScenarios, digest, validateGraph, lookupPrice, regions, snapshotHashes, reviewArchitecture, ruleDefinitions, ruleSetVersion, ruleManifest, compareArchitecture, type Region, type Snapshot } from '@archpilot/model';
 import { catalogFor, catalogEvidence, pricingFor } from './data-releases.js';
 
@@ -17,6 +19,7 @@ const config = loadConfig();
 const pool = new Pool({ connectionString: config.databaseUrl, max: 10, connectionTimeoutMillis: 3000 });
 const act = identity(config, pool);
 const projects = new ProjectService(pool);
+const agent = new AgentService(pool);
 
 function object(input: unknown): Record<string, unknown> {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new BadRequestException('JSON object required.');
@@ -48,7 +51,7 @@ class HealthController {
   @Get('health/ready')
   async ready() {
     try {
-      const ready = await pool.query("SELECT '[1]'::vector FROM schema_migrations WHERE name='006-ruleset-registry.sql'");
+      const ready = await pool.query("SELECT '[1]'::vector FROM schema_migrations WHERE name='007-agent-knowledge.sql'");
       if (!ready.rowCount) throw new Error('Schema migration required.');
       return { status: 'ok', profile: config.profile };
     } catch {
@@ -360,7 +363,40 @@ class CatalogController {
   }
 }
 
-@Module({ controllers: [HealthController, ProjectController, CatalogController] })
+@Controller('api/v1/projects/:id/agent')
+class AgentController {
+  @Post('messages')
+  async submit(@Headers('authorization') auth:string,@Param('id',ParseUUIDPipe) id:string,@Headers('idempotency-key') key:string|undefined,@Body() body:unknown) {
+    return agent.submit(await act(auth),id,object(body),key);
+  }
+  @Get('messages')
+  async history(@Headers('authorization') auth:string,@Param('id',ParseUUIDPipe) id:string) {return agent.history(await act(auth),id);}
+  @Get('runs/:run')
+  async get(@Headers('authorization') auth:string,@Param('id',ParseUUIDPipe) id:string,@Param('run',ParseUUIDPipe) run:string) {return agent.get(await act(auth),id,run);}
+  @Post('runs/:run/cancel')
+  @HttpCode(200)
+  async cancel(@Headers('authorization') auth:string,@Param('id',ParseUUIDPipe) id:string,@Param('run',ParseUUIDPipe) run:string) {return agent.cancel(await act(auth),id,run);}
+  @Get('runs/:run/artifacts/:artifact')
+  async artifact(@Headers('authorization') auth:string,@Param('id',ParseUUIDPipe) id:string,@Param('run',ParseUUIDPipe) run:string,@Param('artifact') artifact:string) {return agent.artifact(await act(auth),id,run,artifact);}
+  @Get('runs/:run/events')
+  async events(@Headers('authorization') auth:string,@Param('id',ParseUUIDPipe) id:string,@Param('run',ParseUUIDPipe) run:string,@Req() req:Request,@Res() res:Response) {
+    const owner=await act(auth);let cursor=String(req.headers['last-event-id']??'0');
+    let batch=await agent.events(owner,id,run,cursor);
+    res.setHeader('Content-Type','text/event-stream; charset=utf-8');res.setHeader('Cache-Control','no-cache, no-transform');res.setHeader('X-Accel-Buffering','no');res.flushHeaders();
+    let closed=false;res.on('close',()=>{closed=true;});
+    const deadline=Date.now()+65_000;
+    try {
+      while(!closed&&Date.now()<deadline) {
+        for(const event of batch.events){cursor=event.id;res.write(`id: ${event.id}\nevent: ${event.type}\ndata: ${JSON.stringify(event.payload)}\n\n`);}
+        if(['completed','failed','cancelled'].includes(batch.run.status)&&batch.events.length<100)break;
+        if(!batch.events.length)res.write(': keep-alive\n\n');
+        await delay(350);if(closed)break;batch=await agent.events(owner,id,run,cursor);
+      }
+    }catch{if(!closed)res.write('event: stream.error\ndata: {"code":"STREAM_RECONNECT"}\n\n');}finally{if(!closed)res.end();}
+  }
+}
+
+@Module({ controllers: [HealthController, ProjectController, CatalogController, AgentController] })
 class AppModule {}
 
 const app = await NestFactory.create(AppModule, { bodyParser: false, logger: ['error', 'warn'] });
@@ -380,9 +416,11 @@ app.use((error: { status?: number }, _request: Request, response: Response, _nex
 });
 app.useGlobalFilters(new Errors());
 await app.listen(config.port, '127.0.0.1');
+agent.start();
 console.log('ArchPilot API', config.profile, await app.getUrl());
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, async () => {
+    agent.stop();
     await app.close();
     await pool.end();
   });

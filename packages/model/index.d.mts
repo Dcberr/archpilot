@@ -62,3 +62,26 @@ export function reviewArchitecture(snapshot: Snapshot, estimate?: unknown): Arch
 export type PropertyChange = { field: string; before: unknown; after: unknown };
 export type ArchitectureComparison = { changes: { collection: string; id: string; label: string; change: 'added' | 'removed' | 'modified'; fields: PropertyChange[] }[]; workload: PropertyChange[]; constraints: PropertyChange[]; context: { baseline: { region: string; catalogVersion: string; semanticHash: string }; candidate: { region: string; catalogVersion: string; semanticHash: string } }; cost: { scope: 'full' | 'matched' | 'unavailable'; knownMonthlyDelta: string | null; matchedGroups: number | null }; findings: { fingerprint: string; ruleId: string; title: string; resourceId: string | null; change: string; before: RuleStatus | null; after: RuleStatus | null }[] };
 export function compareArchitecture(before: Snapshot, after: Snapshot, baselineEstimate: unknown, candidateEstimate: unknown, baselineReview: unknown, candidateReview: unknown): ArchitectureComparison;
+export type KnowledgeMetadata = {sourceId:string;title:string;url:string;serviceTags:string[];pillarTags:string[];aliases:string;sourceVersion:string;sourceType:string;regionScopes:string[];contentHash:string};
+export type KnowledgeChunk = {id:string;metadata:KnowledgeMetadata;content:string;score?:number};
+export type Citation = {citationId:string;chunkId:string;title:string;url:string;sourceId:string;sourceVersion:string;excerpt:string;score?:number};
+export function knowledgeChunks():KnowledgeChunk[];
+export const knowledgeVersion:string;
+export function words(text:string):string[];
+export function fixtureEmbedding(text:string):number[];
+export function vectorLiteral(vector:number[],dimension:number):string;
+export function fuseRankings(lexical:KnowledgeChunk[],semantic:KnowledgeChunk[],limit?:number):KnowledgeChunk[];
+export function validCitations(ids:unknown,evidence:Citation[]):Citation[];
+export function localOllamaOrigin(value?:string):string;
+export function localModelName(value:unknown):string;
+export function ollamaRequest(origin:string,path:string,body:unknown,signal?:AbortSignal):Promise<Response>;
+export function ollamaModel(origin:string,model:string,signal?:AbortSignal):Promise<{model:string;digest:string}>;
+export function ollamaEmbeddings(origin:string,model:string,texts:string[],signal?:AbortSignal):Promise<number[][]>;
+export type AgentTool = {name:string;description:string;parameters:Record<string,unknown>};
+export const agentTools:AgentTool[];
+export function validateTool(name:string,args:unknown):{valid:boolean;code?:string};
+export function compileProposal(base:Snapshot,ops:unknown,catalog:ServiceCatalog,allocate?:()=>string):{valid:boolean;candidate?:Snapshot;validation?:ReturnType<typeof validateGraph>;idMap?:Record<string,string>;hashes?:ReturnType<typeof snapshotHashes>;issues?:unknown[]};
+export const toolOutputSchemas:Record<string,unknown>;
+export function validateToolOutput(name:string,result:unknown):boolean;
+
+export function conflictingClaims(chunks:KnowledgeChunk[]):{factKey:string;scope:string;sourceIds:string[]}[];
