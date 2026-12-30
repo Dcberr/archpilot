@@ -5,6 +5,7 @@ import { Button } from '../design-system/components';
 import { Modal } from '../design-system/modal';
 import { ResourceIcon } from '../design-system/resource-icon';
 import { serviceGuide } from './service-guide';
+import { configCopy, meterNames } from './field-copy';
 import type { CatalogResource } from './types';
 
 export function ServiceLibraryItem({ resource, useCase, locked, onOpen }: {
@@ -79,6 +80,12 @@ export function ServiceGuideDialog({ resource, useCase, region, locked, onDismis
       <div><h3>Khi nào nên dùng</h3><p>{guide.when}</p></div>
       <div><h3>Thường dùng cùng</h3><ul>{guide.pairs.map(pair => <li key={pair}>{pair}</li>)}</ul></div>
     </>}
+    <details><summary>Cấu hình và chi phí</summary>
+      <h3>Cấu hình được hỗ trợ</h3>
+      {resource.fields.length?<ul>{resource.fields.map(field=><li key={field.key}>{configCopy.get(field.key)?.label??field.key}</li>)}</ul>:<p>Không có cấu hình riêng.</p>}
+      <h3>Hạng mục tính phí</h3>
+      {resource.pricingDimensions.length?<ul>{resource.pricingDimensions.map(meter=><li key={meter}>{meterNames.get(meter)??meter}</li>)}</ul>:<p>Không có hạng mục tính phí trực tiếp trong mô hình hiện tại.</p>}
+    </details>
     <a href={guide?.docsUrl ?? resource.docsUrl} target="_blank" rel="noreferrer">Tài liệu AWS ↗</a>
     <div className="ap-dialog-actions">
       <Button type="button" onClick={dismiss} autoFocus>Đóng</Button>

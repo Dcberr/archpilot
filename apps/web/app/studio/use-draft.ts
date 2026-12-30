@@ -136,6 +136,33 @@ export function useDraft(projectId: string, token: string, initial: Draft) {
       adopt(result);
     });
   }
+  async function applyProposal(proposalId: string, expectedRevision: number, key: string) {
+    if (lock.current || flight.current || current.current.dirty || conflict.current || current.current.revision !== expectedRevision)
+      throw new Error('Bản nháp đã thay đổi. Hãy lưu và tạo đề xuất mới.');
+    lock.current = true;
+    setLocked(true);
+    try {
+      const base = current.current.graph;
+      const result = await studioApi<{draft:Draft}>(path + '/proposals/' + proposalId + '/apply', token, 'POST', {expectedRevision}, key);
+      adopt(result.draft);
+      history.current.undo.push(base);
+    } finally {
+      lock.current = false;
+      setLocked(false);
+    }
+  }
+  async function refreshForProposal() {
+    if (lock.current || flight.current || current.current.dirty) throw new Error('Hãy lưu bản nháp trước khi tạo lại đề xuất.');
+    lock.current = true;
+    setLocked(true);
+    try {
+      const draft = await studioApi<Draft>(path + '/draft', token);
+      if (draft.revision !== current.current.revision) adopt(draft);
+    } finally {
+      lock.current = false;
+      setLocked(false);
+    }
+  }
   async function resolve(overwrite: boolean) {
     await exclusive(async () => {
       const draft = await studioApi<Draft>(path + '/draft', token);
@@ -150,7 +177,7 @@ export function useDraft(projectId: string, token: string, initial: Draft) {
     });
   }
   return {
-    ...state, status, issues, message, locked, commit, travel, flush, saveVersion, restore, resolve,
+    ...state, status, issues, message, locked, commit, travel, flush, saveVersion, restore, resolve, applyProposal, refreshForProposal,
     currentGraph: () => current.current.graph,
     canUndo: history.current.undo.length > 0, canRedo: history.current.redo.length > 0,
   };

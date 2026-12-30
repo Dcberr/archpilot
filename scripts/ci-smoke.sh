@@ -7,10 +7,26 @@ export NEXT_TELEMETRY_DISABLED=1
 export API_PORT="${API_PORT:-18081}"
 export FLOCI_PORT="${FLOCI_PORT:-4566}"
 export FLOCI_ENDPOINT="http://127.0.0.1:$FLOCI_PORT"
-export APP_ORIGIN="http://127.0.0.1:${WEB_PORT:-3000}"
+export WEB_PORT="${WEB_PORT:-3000}"
+export APP_ORIGIN="http://127.0.0.1:$WEB_PORT"
 export FLOCI_BEDROCK_MODE=stub
 export AGENT_PROVIDER=mock
 unset OLLAMA_CHAT_MODEL OLLAMA_EMBED_MODEL
+
+# Fail before starting children if an interactive service already owns a test port.
+node --input-type=module <<'JS'
+import { createServer } from 'node:net';
+const ports = ['API_PORT','FLOCI_PORT','WEB_PORT'].map(name=>[name,Number(process.env[name])]);
+if(new Set(ports.map(([,port])=>port)).size!==ports.length)throw new Error('Smoke ports must be distinct.');
+for(const [name,port] of ports) {
+  const server=createServer();
+  await new Promise((resolve,reject)=>{
+    server.once('error',()=>reject(new Error(name+' '+port+' is unavailable. Choose a free port.')));
+    server.listen(port,'127.0.0.1',resolve);
+  });
+  await new Promise(resolve=>server.close(resolve));
+}
+JS
 
 # Keep seed configuration and emulator state isolated from interactive local profiles.
 smoke_dir=$(mktemp -d "$PWD/.local/ci-smoke.XXXXXXXX")

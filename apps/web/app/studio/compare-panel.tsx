@@ -13,7 +13,7 @@ import { getEntity } from './graph';
 import type { Graph, Version } from './types';
 
 type VersionContext = {snapshot:Graph;revision:number;estimate:{status:string;knownMonthlySubtotal:string;coverage:{priced:number;missing:number}}};
-type Comparison = ArchitectureComparison & {baseline:VersionContext;candidate:VersionContext;pricingSnapshotId:string;ruleSetVersion:string};
+export type Comparison = ArchitectureComparison & {baseline:VersionContext;candidate:VersionContext;pricingSnapshotId:string;ruleSetVersion:string};
 const money=new Intl.NumberFormat('vi-VN',{style:'currency',currency:'USD',currencyDisplay:'code',maximumFractionDigits:3});
 const transitions:Record<string,string>={persistent:'Vẫn tồn tại',resolved:'Đã khắc phục',new:'Rủi ro mới',newly_evaluated:'Mới đủ dữ liệu đánh giá',needs_reassessment:'Cần đánh giá lại',target_removed:'Tài nguyên đã xóa',applicability_changed:'Thay đổi phạm vi áp dụng',evidence_lost:'Thiếu bằng chứng',incomparable:'Không tương thích'};
 const changeLabel={added:'Thêm mới',removed:'Đã xóa',modified:'Đã chỉnh sửa'};
@@ -35,6 +35,17 @@ function Preview({graph,label}:{graph:Graph;label:string}) {
   useEffect(()=>{let active=true;void renderGraph(graph,theme).then(canvas=>{if(active)setSrc(canvas.toDataURL());}).catch(()=>{if(active)setError(true);});return()=>{active=false;};},[graph,theme]);
   return error?<p role="alert">Không thể tạo ảnh xem trước.</p>:src?<img className="compare-preview" src={src} alt={label}/>:<p role="status">Đang tạo ảnh xem trước…</p>;
 }
+export function ComparisonDetails({result,allowToggle=false}:{result:Comparison;allowToggle?:boolean}) {
+  const [view,setView]=useState('both');
+  return <>
+      {allowToggle&&<label>Chế độ xem sơ đồ<Select aria-label="Chế độ xem sơ đồ" value={view} onValueChange={setView}><option value="both">Đối chiếu hai bản</option><option value="baseline">Chỉ bản cơ sở</option><option value="candidate">Chỉ phương án</option></Select></label>}
+      <div className={view==='both'?'compare-selectors':'compare-single'}>{([['Bản cơ sở',result.baseline],['Phương án',result.candidate]] as const).filter((_,index)=>view==='both'||view===(index===0?'baseline':'candidate')).map(([label,context])=><section key={label}><h3>{label} · R{context.revision}</h3><Preview graph={context.snapshot} label={label}/><p>{context.snapshot.region} · {money.format(Number(context.estimate.knownMonthlySubtotal))}/tháng</p><small>{context.estimate.coverage.priced} đã tính · {context.estimate.coverage.missing} chưa tính</small></section>)}</div>
+      <section><h3>Thay đổi chi phí</h3><StatusBadge tone={result.cost.scope==='full'?'success':result.cost.scope==='matched'?'warning':'unknown'}>{result.cost.scope==='full'?'Tổng chi phí tương thích':result.cost.scope==='matched'?'Chỉ các nhóm giá chung đủ dữ liệu':'Chưa đủ dữ liệu so sánh'}</StatusBadge><p>{result.cost.knownMonthlyDelta===null?'Chưa xác định':money.format(Number(result.cost.knownMonthlyDelta))+'/tháng'}</p><p className="studio-hint">{result.cost.scope==='matched'?`${result.cost.matchedGroups} nhóm giá có thể đối chiếu. Chi phí còn thiếu nằm ngoài phép tính chênh lệch.`:'Hai bản được tính theo cùng bảng giá và kịch bản cơ sở.'}</p><details><summary>Ngữ cảnh giá và quy tắc</summary><small className="ap-code">{result.pricingSnapshotId} · {result.ruleSetVersion}</small></details></section>
+      <section><h3>Thay đổi tài nguyên và kết nối ({result.changes.length})</h3>{!result.changes.length&&<p>Không có thay đổi cấu trúc.</p>}{result.changes.map(change=><details key={change.id}><summary>{change.label} · {changeLabel[change.change]}</summary><Properties fields={change.fields}/></details>)}</section>
+      <section><h3>Thay đổi workload và yêu cầu</h3>{!result.workload.length&&!result.constraints.length?<p>Không có thay đổi.</p>:<><Properties fields={result.workload}/><Properties fields={result.constraints}/></>}</section>
+      <section><h3>Thay đổi kết quả đánh giá</h3>{!result.findings.length&&<p>Không có thay đổi rủi ro được ghi nhận.</p>}{result.findings.map(item=><article className="review-card" key={item.fingerprint}><StatusBadge tone={item.change==='resolved'?'success':item.change==='new'?'danger':'warning'}>{transitions[item.change]??item.change}</StatusBadge><strong>{getEntity(result.candidate.snapshot,item.resourceId)?.label??getEntity(result.baseline.snapshot,item.resourceId)?.label??'Dự án'}</strong><p>{item.title}</p></article>)}</section>
+  </>;
+}
 export function CompareDialog({projectId,token,versions,revision,onDismiss}:{projectId:string;token:string;versions:Version[];revision:number;onDismiss:()=>void}) {
   const [baseline,setBaseline]=useState(versions[0]?.id??'draft');const [candidate,setCandidate]=useState('draft');
   const [result,setResult]=useState<Comparison>();const [error,setError]=useState('');const [pending,setPending]=useState(false);
@@ -47,11 +58,7 @@ export function CompareDialog({projectId,token,versions,revision,onDismiss}:{pro
     <Button variant="primary" disabled={pending||baseline===candidate} onClick={()=>void compare()}>{pending?'Đang so sánh…':'So sánh hai bản'}</Button>
     {error&&<p role="alert">{error}</p>}
     {result&&<>
-      <div className="compare-selectors">{([['Bản cơ sở',result.baseline],['Phương án',result.candidate]] as const).map(([label,context])=><section key={label}><h3>{label} · R{context.revision}</h3><Preview graph={context.snapshot} label={label}/><p>{context.snapshot.region} · {money.format(Number(context.estimate.knownMonthlySubtotal))}/tháng</p><small>{context.estimate.coverage.priced} đã tính · {context.estimate.coverage.missing} chưa tính</small></section>)}</div>
-      <section><h3>Thay đổi chi phí</h3><StatusBadge tone={result.cost.scope==='full'?'success':result.cost.scope==='matched'?'warning':'unknown'}>{result.cost.scope==='full'?'Tổng chi phí tương thích':result.cost.scope==='matched'?'Chỉ các nhóm giá chung đủ dữ liệu':'Chưa đủ dữ liệu so sánh'}</StatusBadge><p>{result.cost.knownMonthlyDelta===null?'Chưa xác định':money.format(Number(result.cost.knownMonthlyDelta))+'/tháng'}</p><p className="studio-hint">{result.cost.scope==='matched'?`${result.cost.matchedGroups} nhóm giá có thể đối chiếu. Chi phí còn thiếu nằm ngoài phép tính chênh lệch.`:'Hai bản được tính theo cùng bảng giá và kịch bản cơ sở.'}</p><details><summary>Ngữ cảnh giá và quy tắc</summary><small className="ap-code">{result.pricingSnapshotId} · {result.ruleSetVersion}</small></details></section>
-      <section><h3>Thay đổi tài nguyên và kết nối ({result.changes.length})</h3>{!result.changes.length&&<p>Không có thay đổi cấu trúc.</p>}{result.changes.map(change=><details key={change.id}><summary>{change.label} · {changeLabel[change.change]}</summary><Properties fields={change.fields}/></details>)}</section>
-      <section><h3>Thay đổi workload và yêu cầu</h3>{!result.workload.length&&!result.constraints.length?<p>Không có thay đổi.</p>:<><Properties fields={result.workload}/><Properties fields={result.constraints}/></>}</section>
-      <section><h3>Thay đổi kết quả đánh giá</h3>{!result.findings.length&&<p>Không có thay đổi rủi ro được ghi nhận.</p>}{result.findings.map(item=><article className="review-card" key={item.fingerprint}><StatusBadge tone={item.change==='resolved'?'success':item.change==='new'?'danger':'warning'}>{transitions[item.change]??item.change}</StatusBadge><strong>{getEntity(result.candidate.snapshot,item.resourceId)?.label??getEntity(result.baseline.snapshot,item.resourceId)?.label??'Dự án'}</strong><p>{item.title}</p></article>)}</section>
+      <ComparisonDetails result={result}/>
     </>}
   </div>}</Modal>;
 }

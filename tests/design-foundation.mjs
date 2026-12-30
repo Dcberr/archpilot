@@ -17,7 +17,7 @@ function contrast(a,b) {
 }
 const pairs = [
   ['text','background',4.5],['text','surface',4.5],['text','node',4.5],['text-muted','surface',4.5],['text-muted','node',4.5],['text-muted','group',4.5],
-  ['text-secondary','surface-raised',4.5],['primary','surface',4.5],['primary-text','primary-fill',4.5],['primary-text','primary-hover',4.5],
+  ['text-secondary','surface-raised',4.5],['text-secondary','surface',4.5],['primary','surface',4.5],['primary','primary-soft',4.5],['text','primary-soft',4.5],['text-muted','surface-raised',4.5],['primary-text','primary-fill',4.5],['primary-text','primary-hover',4.5],
   ['success','success-soft',4.5],['warning','warning-soft',4.5],['danger','danger-soft',4.5],['info','info-soft',4.5],['unknown','unknown-soft',4.5],
   ['edge-label','edge-label-bg',4.5],['control-border','control',3],['focus','surface',3],['node-border','node',3],['edge','canvas',3],
 ];

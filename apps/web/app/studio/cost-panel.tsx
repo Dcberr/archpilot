@@ -3,13 +3,15 @@
 import { useState } from 'react';
 import { Button, StatusBadge } from '../design-system/components';
 import { studioApi } from './api';
+import { meterNames } from './field-copy';
 
 type CostResult = {
   revision: number; pricingSnapshotId: string; pricingPublicationOldest: string;
   knownMonthlySubtotal: string; annualProjection: string; status: CostStatus;
   coverage: { priced: number; missing: number };
   byResource: Record<string, string>; byService: Record<string, string>;
-  items: { id: string; resourceId: string; meter: string; subtotal: string; sku: string; quantity: string; unit: string;
+  pricingGroups?: {key:string;region:string;geography?:string}[];
+  items: { id: string; aggregationKey?:string; resourceId: string; meter: string; subtotal: string; sku: string; quantity: string; unit: string;
     source: string; effectiveDate: string; tiers: { rateCode: string; quantity: string; rate: string; subtotal: string }[] }[];
   missing: { id: string; resourceId: string; meter: string; reason: string }[];
 };
@@ -31,12 +33,6 @@ const services = new Map([
   ['s3', 'Amazon S3'], ['cloudfront', 'Amazon CloudFront'], ['apigw', 'Amazon API Gateway'], ['lambda', 'AWS Lambda'],
   ['rds', 'Amazon RDS'], ['dynamodb', 'Amazon DynamoDB'], ['sqs', 'Amazon SQS'], ['sns', 'Amazon SNS'],
   ['network', 'Truyền dữ liệu'],
-]);
-const meterNames = new Map([
-  ['alb.hours','Giờ chạy ALB'], ['alb.lcu','Mức sử dụng LCU'], ['ec2.compute-hours','Giờ chạy EC2'],
-  ['s3.standard-storage','Dung lượng S3 Standard'], ['s3.get','Yêu cầu GET'], ['s3.put','Yêu cầu PUT'],
-  ['cloudfront.viewer-data-out','Dữ liệu CloudFront gửi đến người xem'],
-  ['cloudfront.http-requests','Yêu cầu HTTP'], ['cloudfront.https-requests','Yêu cầu HTTPS'],
 ]);
 const reasons = new Map([
   ['MISSING_INPUT','Thiếu dữ liệu sử dụng'], ['PRICE_UNAVAILABLE','Chưa có đơn giá phù hợp'],
@@ -94,7 +90,7 @@ export function CostPanel({ projectId, token, revision, dirty, locked, resourceN
 
   return <details className="cost-panel"><summary><span className="studio-section-title">Ước tính chi phí</span></summary>
     <div className="cost-content">
-      {estimate && <div className="cost-overview" aria-label="Tổng quan chi phí">
+      {estimate && <div className="cost-overview" role="group" aria-label="Tổng quan chi phí">
         <div className="cost-badges">
           <CostStatusBadge status={estimate.status} />
           {stale && <StatusBadge tone="warning">Bản nháp đã thay đổi</StatusBadge>}
@@ -133,18 +129,19 @@ export function CostPanel({ projectId, token, revision, dirty, locked, resourceN
         </details>}
         {estimate.items.length > 0 && <details>
           <summary>Chi tiết đơn giá</summary>
-          {estimate.items.map(item => <details key={item.id}>
+          {estimate.items.map(item => {const group=estimate.pricingGroups?.find(group=>group.key===item.aggregationKey);return <details key={item.id}>
             <summary><span className="cost-rate-title">{meterNames.get(item.meter) ?? item.meter}<Amount value={item.subtotal} /></span></summary>
             <dl className="cost-rows">
               <div><dt>Tài nguyên</dt><dd>{resourceName(item.resourceId)}</dd></div>
               <div><dt>Mã hạng mục</dt><dd><code>{item.meter}</code></dd></div>
               <div><dt>Mức sử dụng</dt><dd>{item.quantity} {item.unit}</dd></div>
+              {group&&<div><dt>Khu vực áp dụng giá</dt><dd>{group.geography??group.region}</dd></div>}
               <div><dt>SKU</dt><dd><code>{item.sku}</code></dd></div>
               <div><dt>Hiệu lực từ</dt><dd>{date.format(new Date(item.effectiveDate))}</dd></div>
             </dl>
             <ul>{item.tiers.map(tier => <li key={tier.rateCode}>{tier.quantity} × {tier.rate} USD = {tier.subtotal} USD</li>)}</ul>
             <a href={item.source} target="_blank" rel="noreferrer">Bảng giá AWS</a>
-          </details>)}
+          </details>;})}
         </details>}
         <details>
           <summary>Nguồn giá và giả định</summary>

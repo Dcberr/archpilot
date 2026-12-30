@@ -26,6 +26,7 @@
     "test:agent": "pnpm --filter @archpilot/api exec node --import tsx --test ../../scripts/agent-tools.test.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.10.2",
     "eslint": "9.39.1",
     "playwright": "1.55.0"
   },

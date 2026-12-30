@@ -89,15 +89,17 @@ export default function Projects() {
     if (after) params.set('after', after);
     const data = await request('/projects?' + params, accessToken);
     setItems(previous => after ? [...previous, ...data.items] : data.items);
+    setProject(previous => previous ? data.items.find((item:Project) => item.id===previous.id) ?? previous : previous);
     setCursor(data.nextCursor);
   }
 
   async function open(value: Project) {
-    const [current, history] = await Promise.all([
+    const [current, history, latest] = await Promise.all([
       request('/projects/' + value.id + '/draft', token),
       request('/projects/' + value.id + '/versions', token),
+      request('/projects/' + value.id, token),
     ]);
-    setProject(value);
+    setProject(latest);
     setDraft(current);
     setGraph(JSON.stringify(current.snapshot, null, 2));
     setVersions(history.items);
@@ -198,6 +200,7 @@ export default function Projects() {
         <h2>{project.name}</h2>
         <Button variant="primary" disabled={busy || graph !== JSON.stringify(draft.snapshot, null, 2)} onClick={() => setStudio(true)}>Mở Architecture Studio</Button>
         <p>{project.region} · Revision {draft.revision}</p>
+        <p><small>Cập nhật lần cuối <time dateTime={project.updatedAt}>{new Date(project.updatedAt).toLocaleString('vi-VN')}</time></small></p>
         <div className="row">
           <Button disabled={busy} onClick={() => setDialog({
             title:'Đổi tên project',confirmLabel:'Lưu tên',

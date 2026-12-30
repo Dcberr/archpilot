@@ -88,6 +88,8 @@
   --xy-controls-button-color-hover: var(--color-text);
   --xy-controls-button-border-color: var(--color-control-border);
 }
+.studio-canvas .react-flow__attribution { background: var(--color-surface); }
+.studio-canvas .react-flow__attribution a { color: var(--color-text-secondary); }
 .studio-canvas .react-flow__controls-button {
   width: var(--icon-button-size);
   height: var(--icon-button-size);
@@ -220,7 +222,7 @@
 .compare-dialog-content > header { margin-bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
 .compare-dialog-content h2, .compare-dialog-content h3 { margin: 0 0 var(--space-2); }
 .compare-selectors { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-3); }
-.compare-selectors > section, .compare-dialog-content > section { padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); min-width: 0; overflow-wrap: anywhere; }
+.compare-selectors > section, .compare-single > section, .compare-dialog-content > section { padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); min-width: 0; overflow-wrap: anywhere; }
 .compare-dialog-content > section { display: grid; gap: var(--space-2); }
 .compare-preview { display: block; width: 100%; height: 220px; object-fit: contain; background: var(--color-canvas); border-radius: var(--radius-sm); }
 .compare-properties { display: grid; gap: var(--space-2); }

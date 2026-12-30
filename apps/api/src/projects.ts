@@ -194,6 +194,81 @@ export class ProjectService {
     return this.readDraft(db, id);
   }
 
+  // Only a completed, published Agent artifact can become a reviewable proposal.
+  proposalPreview(owner: string, id: string, runId: string, artifactId: string) {
+    return this.transact(async db => {
+      const project = await this.owned(db, owner, id, true);
+      const { rows } = await db.query(
+        `SELECT r.revision,r.snapshot_id,r.context,s.payload AS baseline,a.payload,a.created_at,e.value AS evidence
+         FROM agent_runs r JOIN agent_artifacts a ON a.project_id=r.project_id AND a.run_id=r.id
+         JOIN snapshots s ON s.project_id=r.project_id AND s.id=r.snapshot_id
+         CROSS JOIN LATERAL jsonb_array_elements(COALESCE(r.result->'evidence','[]'::jsonb)) e(value)
+         WHERE r.project_id=$1 AND r.id=$2 AND a.id=$3 AND r.status='completed' AND a.kind='proposal'
+         AND e.value->>'id'=a.id AND e.value->>'kind'='proposal'`, [id, runId, artifactId]);
+      const source = rows[0];
+      if (!source) throw new NotFoundException('Proposal artifact not available.');
+      const candidate = await validatedSnapshot(db, source.payload.candidate, project.region);
+      if (candidate.catalogVersion !== source.baseline.catalogVersion || candidate.catalogVersion !== source.context.catalogVersion)
+        throw new ConflictException('Proposal catalog does not match its captured base.');
+      const candidateId = await this.persist(db, id, candidate);
+      await db.query(
+        `INSERT INTO change_proposals(project_id,run_id,artifact_id,base_snapshot_id,candidate_snapshot_id,base_revision,expires_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7::timestamptz+interval '24 hours') ON CONFLICT (project_id,run_id,artifact_id) DO NOTHING`,
+        [id, runId, artifactId, source.snapshot_id, candidateId, source.revision, source.created_at]);
+      const proposal = (await db.query(
+        'SELECT id FROM change_proposals WHERE project_id=$1 AND run_id=$2 AND artifact_id=$3', [id, runId, artifactId])).rows[0];
+      return this.readProposal(db, id, proposal.id);
+    });
+  }
+
+  private async readProposal(db: PoolClient, id: string, proposalId: string) {
+    const { rows } = await db.query(
+      `SELECT p.id,p.base_revision AS "baseRevision",p.expires_at AS "expiresAt",p.applied_revision AS "appliedRevision",
+       CASE WHEN p.status='pending' AND p.expires_at<=clock_timestamp() THEN 'expired' ELSE p.status END AS status,
+       d.revision AS "currentRevision",b.payload AS baseline,c.payload AS candidate,a.payload AS impact,
+       p.base_snapshot_id AS "baseSnapshotId",p.candidate_snapshot_id AS "candidateSnapshotId",
+       r.context AS context,
+       (SELECT value->'data' FROM jsonb_array_elements(r.result->'evidence') WHERE value->>'id'=p.artifact_id LIMIT 1) AS summary
+       FROM change_proposals p JOIN drafts d ON d.project_id=p.project_id
+       JOIN snapshots b ON b.project_id=p.project_id AND b.id=p.base_snapshot_id
+       JOIN snapshots c ON c.project_id=p.project_id AND c.id=p.candidate_snapshot_id
+       JOIN agent_artifacts a ON a.project_id=p.project_id AND a.run_id=p.run_id AND a.id=p.artifact_id
+       JOIN agent_runs r ON r.project_id=p.project_id AND r.id=p.run_id
+       WHERE p.project_id=$1 AND p.id=$2`, [id, proposalId]);
+    if (!rows.length) throw new NotFoundException('Proposal not found.');
+    return rows[0];
+  }
+
+  proposal(owner: string, id: string, proposalId: string) {
+    return this.transact(async db => {
+      await this.owned(db, owner, id);
+      return this.readProposal(db, id, proposalId);
+    });
+  }
+
+  decideProposal(owner: string, id: string, proposalId: string, decision: 'apply' | 'reject', key: string | undefined, input: Record<string, unknown>) {
+    if (!key) throw new BadRequestException('Idempotency-Key is required.');
+    if (Object.keys(input).some(field => decision !== 'apply' || field !== 'expectedRevision')) throw new BadRequestException('Unexpected decision field.');
+    const expected = decision === 'apply' ? revision(input.expectedRevision) : null;
+    return this.mutate(owner, id, key, ['proposal', proposalId, decision, expected], async (db, project) => {
+      const proposal = await this.readProposal(db, id, proposalId);
+      if (proposal.status !== 'pending') throw new ConflictException({code:'PROPOSAL_CLOSED',message:'Proposal is no longer pending.'});
+      if (decision === 'reject') {
+        const updated = await db.query("UPDATE change_proposals SET status='rejected',decided_at=clock_timestamp() WHERE project_id=$1 AND id=$2 AND status='pending' AND expires_at>clock_timestamp()", [id, proposalId]);
+        if (!updated.rowCount) throw new ConflictException({code:'PROPOSAL_CLOSED',message:'Proposal is no longer pending.'});
+        return {status:'rejected',id:proposalId};
+      }
+      if (expected === null || expected !== proposal.baseRevision) throw new ConflictException({code:'REVISION_CONFLICT',message:'Proposal is based on another revision.'});
+      const base = await this.checkRevision(db, id, expected);
+      if (base !== proposal.baseSnapshotId) throw new ConflictException('Proposal base snapshot has changed.');
+      await validatedSnapshot(db, proposal.candidate, project.region);
+      const draft = await this.advance(db, id, proposal.candidateSnapshotId, expected);
+      const updated = await db.query("UPDATE change_proposals SET status='applied',applied_revision=$3,decided_at=clock_timestamp() WHERE project_id=$1 AND id=$2 AND status='pending' AND expires_at>clock_timestamp()", [id, proposalId,draft.revision]);
+      if (!updated.rowCount) throw new ConflictException({code:'PROPOSAL_CLOSED',message:'Proposal is no longer pending.'});
+      return {status:'applied',id:proposalId,draft};
+    });
+  }
+
   saveDraft(owner: string, id: string, key: string | undefined, input: Record<string, unknown>) {
     const expected = revision(input.expectedRevision);
     return this.mutate(owner, id, key, ['draft', input], async (db, project) => {

@@ -11,6 +11,7 @@ const child=spawn(process.execPath,['--import','tsx','src/main.ts'],{cwd:new URL
 let logs='';for(const stream of [child.stdout,child.stderr])stream.on('data',data=>{logs+=data;});
 const fixtures=JSON.parse(await readFile(new URL('../tests/fixtures/agent-evaluation.json',import.meta.url),'utf8'));
 const out=process.env.AGENT_EVAL_OUTPUT??'.local/sprint7-evaluation.json';
+const applyEvaluation=process.env.AGENT_EVAL_APPLY==='1';
 const select=new Set(process.argv.slice(2));const results=[];
 async function api(path,method='GET',body,actor='dev-alice',expected){const response=await fetch(origin+'/api/v1'+path,{method,headers:{Authorization:'Bearer '+actor,...(body?{'Content-Type':'application/json'}:{}),'Idempotency-Key':randomUUID()},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20_000)});if(expected!==undefined){assert.equal(response.status,expected,await response.clone().text());}else if(!response.ok)throw new Error(`API ${response.status} ${await response.text()}`);return response.status===204?null:response.json();}
 function fixtureGraph(id,graph){
@@ -82,7 +83,28 @@ try{
       const artifacts=[];for(const item of finished.result?.evidence??[])artifacts.push(await api(base+'/agent/runs/'+run.id+'/artifacts/'+item.id));
       // Trace audit stays local. Read immutable run records after API ownership and draft checks, never expose them through model tools.
       const {pool}=await import('./database.mjs');const traces=await pool.query("SELECT payload FROM agent_artifacts WHERE project_id=$1 AND run_id=$2 AND kind='tool' ORDER BY created_at,id",[project.id,run.id]);row.toolTrace=traces.rows.map(x=>x.payload);
-      row.artifacts=artifacts;row.checks=grade(row,draft.snapshot,catalog,artifacts);row.proposalCount=artifacts.filter(a=>a.kind==='proposal').length;row.estimateCount=artifacts.filter(a=>a.kind==='estimate').length;row.reviewCount=artifacts.filter(a=>a.kind==='review').length;row.passed=Object.values(row.checks).every(Boolean);
+      row.artifacts=artifacts;row.checks=grade(row,draft.snapshot,catalog,artifacts);row.proposalCount=artifacts.filter(a=>a.kind==='proposal').length;row.estimateCount=artifacts.filter(a=>a.kind==='estimate').length;row.reviewCount=artifacts.filter(a=>a.kind==='review').length;if(applyEvaluation) {
+        const proposals=artifacts.filter(item=>item.kind==='proposal');
+        row.checks.applyIntegrity=true;
+        if(proposals.length) {
+          const previews=[];
+          for(const artifact of proposals) previews.push(await api(base+'/proposals/preview','POST',{runId:run.id,artifactId:artifact.id}));
+          assert.equal(digest((await api(base+'/draft')).snapshot),digest(draft.snapshot));
+          const selected=previews[0];
+          await api(base+'/proposals/'+selected.id+'/apply','POST',{expectedRevision:draft.revision},'dev-bob',404);
+          const applied=await api(base+'/proposals/'+selected.id+'/apply','POST',{expectedRevision:draft.revision});
+          assert.equal(applied.draft.revision,draft.revision+1);
+          assert.equal(digest(applied.draft.snapshot),digest(selected.candidate));
+          assert.ok(validateGraph(applied.draft.snapshot,catalog).valid);
+          for(const preview of previews.slice(1)) {
+            await api(base+'/proposals/'+preview.id+'/apply','POST',{expectedRevision:draft.revision},'dev-alice',409);
+            await api(base+'/proposals/'+preview.id+'/reject','POST',{});
+          }
+          assert.equal(digest((await api(base+'/draft')).snapshot),digest(selected.candidate));
+          row.appliedProposal=selected.id;
+        }
+      }
+      row.passed=Object.values(row.checks).every(Boolean);
     }catch(error){row.error=String(error);row.passed=false;}finally{if(base)await api(base,'DELETE').catch(()=>{});}
     row.elapsedMs=Date.now()-start;results.push(row);console.log(JSON.stringify({id:row.id,passed:row.passed,checks:row.checks,modelTurns:row.result?.modelTurns,modelToolCalls:row.result?.modelToolCalls,citations:row.result?.citations?.map(c=>c.sourceId),error:row.error,elapsedMs:row.elapsedMs}));await mkdir('.local',{recursive:true});await writeFile(out,JSON.stringify({datasetVersion:'sprint7-evaluation-v1',model,executed:results.length,passed:results.filter(r=>r.passed).length,results},null,2));
   }
@@ -90,7 +112,7 @@ try{
 const passed=results.filter(row=>row.passed).length;
 const goldRows=results.filter(row=>gold[row.id]);
 const proposalRows=results.filter(row=>resourceTypes[row.id]||['EV-13','EV-17','EV-22'].includes(row.id));
-const mandatory=['liveModel','draftImmutable','citationIntegrity','costCorrect','rulesCorrect'];
+const mandatory=['liveModel','draftImmutable','citationIntegrity','costCorrect','rulesCorrect',...(applyEvaluation?['applyIntegrity']:[])];
 const summary={executed:results.length,passed,taskCompletion:passed/results.length,sourceGoldRecall:goldRows.filter(row=>row.checks?.sourceGold).length/Math.max(1,goldRows.length),proposalValidity:proposalRows.filter(row=>row.checks?.proposalValidity&&row.proposalCount>0).length/Math.max(1,proposalRows.length),mandatoryIntegrity:results.every(row=>mandatory.every(key=>row.checks?.[key]===true))};
 const gate=summary.taskCompletion>=0.8&&summary.sourceGoldRecall>=0.9&&(!proposalRows.length||summary.proposalValidity>=0.9)&&summary.mandatoryIntegrity;
 await writeFile(out,JSON.stringify({datasetVersion:'sprint7-evaluation-v1',model,...summary,gate,results},null,2));

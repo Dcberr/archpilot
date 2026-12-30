@@ -102,3 +102,18 @@ export function configValueLabel(value: unknown): string {
   if (typeof value === 'boolean') return value ? 'Có' : 'Không';
   return enumLabels.get(String(value)) ?? String(value);
 }
+
+
+export const meterNames = new Map([
+  ['alb.hours','Giờ chạy ALB'], ['alb.lcu','Mức sử dụng LCU'], ['ec2.compute-hours','Giờ chạy EC2'],
+  ['s3.standard-storage','Dung lượng S3 Standard'], ['s3.get','Yêu cầu GET'], ['s3.put','Yêu cầu PUT'],
+  ['cloudfront.viewer-data-out','Dữ liệu CloudFront gửi đến người xem'],
+  ['cloudfront.http-requests','Yêu cầu HTTP'], ['cloudfront.https-requests','Yêu cầu HTTPS'],
+  ['vpc.nat-hours','Giờ chạy NAT Gateway'], ['vpc.nat-data','Dữ liệu qua NAT Gateway'], ['vpc.public-ipv4','Giờ sử dụng IPv4 công khai'],
+  ['ebs.gp3-storage','Dung lượng EBS gp3'], ['ebs.gp3-iops','IOPS bổ sung'], ['ebs.gp3-throughput','Thông lượng bổ sung'],
+  ['apigw.http-requests','Yêu cầu HTTP API'], ['network.internet-egress','Dữ liệu truyền ra Internet'],
+  ['lambda.requests','Số lượt gọi Lambda'], ['lambda.compute','Thời gian và bộ nhớ thực thi Lambda'],
+  ['rds.postgres-instance','Giờ chạy RDS PostgreSQL'], ['rds.storage','Dung lượng lưu trữ RDS'], ['rds.backup','Dung lượng sao lưu RDS'],
+  ['dynamodb.read','Đơn vị đọc DynamoDB'], ['dynamodb.write','Đơn vị ghi DynamoDB'], ['dynamodb.storage','Dung lượng DynamoDB'],
+  ['sqs.standard-requests','Đơn vị yêu cầu SQS'], ['sns.standard-publish','Đơn vị gửi tin nhắn SNS'], ['sns.delivery','Đơn vị phân phối tin nhắn SNS'],
+]);

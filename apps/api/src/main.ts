@@ -51,7 +51,7 @@ class HealthController {
   @Get('health/ready')
   async ready() {
     try {
-      const ready = await pool.query("SELECT '[1]'::vector FROM schema_migrations WHERE name='007-agent-knowledge.sql'");
+      const ready = await pool.query("SELECT '[1]'::vector FROM schema_migrations WHERE name='008-change-proposals.sql'");
       if (!ready.rowCount) throw new Error('Schema migration required.');
       return { status: 'ok', profile: config.profile };
     } catch {
@@ -77,6 +77,27 @@ class ProjectController {
   async templates(@Headers('authorization') auth: string) {
     await act(auth);
     return { items: listTemplates() };
+  }
+
+  @Post('projects/:id/proposals/preview')
+  @HttpCode(200)
+  async previewProposal(@Headers('authorization') auth:string,@Param('id',ParseUUIDPipe) id:string,@Body() body:unknown) {
+    const input=object(body);
+    const runId=await new ParseUUIDPipe().transform(String(input.runId),{type:'body'});
+    if(typeof input.artifactId!=='string'||! /^[a-f0-9]{64}$/.test(input.artifactId)) throw new BadRequestException('Invalid artifact ID.');
+    return projects.proposalPreview(await act(auth),id,runId,input.artifactId);
+  }
+
+  @Get('projects/:id/proposals/:proposal')
+  async proposal(@Headers('authorization') auth:string,@Param('id',ParseUUIDPipe) id:string,@Param('proposal',ParseUUIDPipe) proposal:string) {
+    return projects.proposal(await act(auth),id,proposal);
+  }
+
+  @Post('projects/:id/proposals/:proposal/:decision')
+  @HttpCode(200)
+  async decideProposal(@Headers('authorization') auth:string,@Param('id',ParseUUIDPipe) id:string,@Param('proposal',ParseUUIDPipe) proposal:string,@Param('decision') decision:string,@Headers('idempotency-key') key:string,@Body() body:unknown) {
+    if(decision!=='apply'&&decision!=='reject') throw new BadRequestException('Invalid decision.');
+    return projects.decideProposal(await act(auth),id,proposal,decision,key,object(body));
   }
 
   @Get('projects/:id/estimate-foundation')
@@ -400,8 +421,14 @@ class AgentController {
 class AppModule {}
 
 const app = await NestFactory.create(AppModule, { bodyParser: false, logger: ['error', 'warn'] });
-app.use((_request: Request, response: Response, next: NextFunction) => {
-  response.setHeader('X-Request-Id', randomUUID());
+app.use((request: Request, response: Response, next: NextFunction) => {
+  const requestId = randomUUID();
+  const started = performance.now();
+  response.setHeader('X-Request-Id', requestId);
+  response.once('finish', () => {
+    console.log(JSON.stringify({ event: 'http.request', requestId, method: request.method,
+      route: request.route?.path ?? 'unmatched', status: response.statusCode, durationMs: Math.round(performance.now()-started) }));
+  });
   response.setHeader('Cache-Control', 'no-store');
   next();
 });

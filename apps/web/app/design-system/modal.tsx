@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 
-export function Modal({ titleId, descriptionId, onDismiss, children }: {
-  titleId: string; descriptionId?: string; onDismiss: () => void; children: (dismiss: () => void) => ReactNode;
+export function Modal({ titleId, descriptionId, onDismiss, dismissDisabled=false, children }: {
+  titleId: string; descriptionId?: string; onDismiss: () => void; dismissDisabled?:boolean; children: (dismiss: () => void) => ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -12,6 +12,7 @@ export function Modal({ titleId, descriptionId, onDismiss, children }: {
     return () => { if (dialog?.open) dialog.close(); };
   }, []);
   function dismiss() {
+    if (dismissDisabled) return;
     ref.current?.close();
     onDismiss();
   }

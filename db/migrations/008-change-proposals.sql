@@ -1,0 +1,20 @@
+CREATE TABLE change_proposals (
+  project_id uuid NOT NULL,
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  run_id uuid NOT NULL,
+  artifact_id text NOT NULL,
+  base_snapshot_id uuid NOT NULL,
+  candidate_snapshot_id uuid NOT NULL,
+  base_revision int NOT NULL,
+  expires_at timestamptz NOT NULL,
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','applied','rejected')),
+  applied_revision int,
+  decided_at timestamptz,
+  PRIMARY KEY (project_id,id),
+  UNIQUE (project_id,run_id,artifact_id),
+  FOREIGN KEY (project_id,run_id,artifact_id) REFERENCES agent_artifacts(project_id,run_id,id),
+  FOREIGN KEY (project_id,base_snapshot_id) REFERENCES snapshots(project_id,id),
+  FOREIGN KEY (project_id,candidate_snapshot_id) REFERENCES snapshots(project_id,id),
+  CHECK ((status='applied') = (applied_revision IS NOT NULL)),
+  CHECK ((status='pending') = (decided_at IS NULL))
+);

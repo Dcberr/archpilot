@@ -2,26 +2,45 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
 
 const browser = await chromium.launch({ channel: process.env.CI ? undefined : 'chrome', headless: true });
 let cleanup;
 let page;
 try {
-  page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  page = await context.newPage();
   const root = process.env.APP_ORIGIN ?? 'http://127.0.0.1:3000';
   assert.match(root, /^http:\/\/127\.0\.0\.1:\d+$/);
   async function choose(control, option) {
     await page.getByRole('combobox', { name: control, exact: true }).click();
     await page.getByRole('listbox').getByRole('option', { name: option, exact: true }).click();
   }
+  async function tabTo(locator) {
+    for(let i=0;i<160;i++){
+      if(await locator.evaluate(element=>document.activeElement===element))return;
+      await page.keyboard.press('Tab');
+    }
+    throw new Error('Keyboard focus could not reach '+await locator.textContent());
+  }
   async function addFromLibrary(name) {
     const row = page.getByRole('button', { name, exact: true });
     await row.press('Enter');
     await page.getByRole('dialog', { name, exact: true }).getByRole('button', { name: 'Thêm vào canvas', exact: true }).click();
   }
+  const audits = [];
+  async function audit(name) {
+    const result = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+    const violations = result.violations.map(item=>({id:item.id,impact:item.impact,nodes:item.nodes.map(node=>({target:node.target,summary:node.failureSummary}))}));
+    audits.push({name,passed:result.passes.length,violations,incomplete:result.incomplete.map(item=>item.id)});
+    console.log('Accessibility',name,JSON.stringify(violations));
+    if(result.incomplete.length)console.log('Accessibility manual review',name,JSON.stringify(result.incomplete.map(item=>({id:item.id,count:item.nodes.length,samples:item.nodes.slice(0,3).map(node=>({target:node.target,summary:node.failureSummary}))}))));
+  }
   const issues = [];
   page.on('pageerror', error => issues.push(error.message));
   await page.goto(root + '/projects');
+  await page.getByRole('button', { name: 'Đăng nhập qua Cognito local' }).waitFor();
+  await audit('sign-in-dark');
   await page.getByRole('button', { name: 'Đăng nhập qua Cognito local' }).click();
   await page.locator('input[name=username]').fill('alice');
   await page.locator('input[name=password]').fill('ArchPilot-Local-02!');
@@ -30,6 +49,7 @@ try {
   await page.getByRole('heading', { name: 'Project của bạn' }).waitFor();
   await page.getByRole('button', { name: 'Chuyển sang giao diện sáng' }).click();
   await page.locator('html[data-theme=light]').waitFor();
+  await audit('projects-light');
   const lightSelect = page.getByRole('combobox', { name: 'AWS Region', exact: true });
   await lightSelect.click();
   const regionList = page.getByRole('listbox');
@@ -54,17 +74,44 @@ try {
   const project = await (await created).json();
   const path = '/projects/' + project.id;
   cleanup = () => api(path, 'DELETE');
+  const unauthorized=await page.request.get(root+'/api/v1'+path+'/draft');
+  assert.equal(unauthorized.status(),401);
+  assert.equal((await unauthorized.json()).requestId,unauthorized.headers()['x-request-id']);
+  const badToken=await page.request.get(root+'/api/v1'+path+'/draft',{headers:{Authorization:auth+'invalid'}});
+  assert.equal(badToken.status(),401);
+  const bobContext=await browser.newContext();
+  try {
+    const bob=await bobContext.newPage();
+    await bob.goto(root+'/projects');
+    await bob.getByRole('button',{name:'Đăng nhập qua Cognito local'}).click();
+    await bob.locator('input[name=username]').fill('bob');
+    await bob.locator('input[name=password]').fill('ArchPilot-Local-02!');
+    const bobExchange=bob.waitForResponse(response=>response.url().endsWith('/oauth2/token')&&response.request().method()==='POST');
+    await bob.locator('button[type=submit], input[type=submit]').first().click();
+    await bob.getByRole('heading',{name:'Project của bạn'}).waitFor();
+    const bobAuth='Bearer '+(await (await bobExchange).json()).access_token;
+    const denied=await bob.request.get(root+'/api/v1'+path+'/draft',{headers:{Authorization:bobAuth}});
+    assert.equal(denied.status(),404);
+    const list=await bob.request.get(root+'/api/v1/projects',{headers:{Authorization:bobAuth}});
+    assert.ok(!(await list.json()).items.some(item=>item.id===project.id));
+    await bob.getByRole('button',{name:'Đăng xuất'}).click();
+    await bob.getByRole('button',{name:'Đăng nhập qua Cognito local'}).waitFor();
+  }finally{await bobContext.close();}
+
   const rename = page.getByRole('button', { name: 'Đổi tên' });
   await rename.click();
   const renameDialog = page.getByRole('dialog', { name: 'Đổi tên project' });
+  await audit('rename-light');
   const nameField = renameDialog.getByRole('textbox', { name: 'Tên project mới' });
   assert.equal(await nameField.inputValue(), name);
   await nameField.fill(name + ' updated');
   await renameDialog.getByRole('button', { name: 'Lưu tên' }).click();
   await page.getByRole('heading', { name: name + ' updated' }).waitFor();
+  assert.ok(Number.isFinite(Date.parse(await page.locator('time').getAttribute('datetime'))));
   await page.getByRole('button', { name: 'Mở Architecture Studio' }).click();
   await page.getByRole('textbox', { name: 'Tìm dịch vụ AWS' }).waitFor();
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+  await audit('studio-light');
   const awsIcon = page.getByRole('button',{name:'Lambda Function',exact:true}).locator('img');
   await awsIcon.waitFor();
   assert.match(await awsIcon.getAttribute('src'),/aws-icons\/lambda-function\.svg$/);
@@ -94,6 +141,8 @@ try {
   assert.equal(await page.locator('.react-flow').evaluate(canvas=>getComputedStyle(canvas).backgroundColor),'rgb(16, 26, 43)');
   if (process.env.DESIGN_SCREENSHOTS) await page.screenshot({path:'.local/design/studio-dark.png'});
 
+  await page.getByRole('group',{name:'Điều khiển sơ đồ'}).waitFor();
+  await audit('studio-dark');
   const paletteSearch = page.getByRole('textbox', { name: 'Tìm dịch vụ AWS' });
   const groupFilter = page.getByRole('combobox', { name: 'Nhóm dịch vụ' });
   const workspaceCanvas = page.getByRole('region', { name: 'Canvas kiến trúc' });
@@ -113,6 +162,18 @@ try {
     await lambdaGuide.getByRole('heading', { name, exact: true }).waitFor();
   }
   await lambdaGuide.getByRole('link', { name: /Tài liệu AWS/ }).waitFor();
+  const configuration= lambdaGuide.getByText('Cấu hình và chi phí',{exact:true});
+  await tabTo(configuration);
+  await page.keyboard.press('Enter');
+  await lambdaGuide.getByText('Bộ nhớ Lambda',{exact:true}).waitFor();
+  await lambdaGuide.getByText('Thời gian và bộ nhớ thực thi Lambda',{exact:true}).waitFor();
+  // Native modal must keep sequential focus inside the dialog in both directions.
+  for(const key of ['Tab','Tab','Tab','Tab','Shift+Tab']){
+    await page.keyboard.press(key);
+    assert.ok(await lambdaGuide.evaluate(dialog=>dialog.contains(document.activeElement)||document.activeElement===document.body));
+  }
+
+  await audit('service-guide-dialog-dark');
   await page.keyboard.press('Escape');
   await lambdaGuide.waitFor({ state: 'hidden' });
   assert.equal(await lambdaRow.evaluate(row => document.activeElement === row), true);
@@ -173,7 +234,10 @@ try {
   }
   const search = page.getByRole('textbox', { name: 'Tìm dịch vụ AWS' });
   await search.fill('Lambda');
-  await addFromLibrary('Lambda Function');
+  await tabTo(page.getByRole('button',{name:'Lambda Function',exact:true}));
+  await page.keyboard.press('Enter');
+  await tabTo(page.getByRole('dialog',{name:'Lambda Function',exact:true}).getByRole('button',{name:'Thêm vào canvas'}));
+  await page.keyboard.press('Enter');
   const memory = page.getByRole('spinbutton', { name: 'Bộ nhớ Lambda' });
   await memory.fill('127');
   await page.getByText('Cần sửa dữ liệu', { exact: true }).waitFor();
@@ -193,6 +257,24 @@ try {
   await memory.fill('256');
   assert.equal((await saved()).snapshot.nodes[0].config.MemorySize, 256);
   await issue.waitFor({ state: 'detached' });
+  const beforeRetry=await api(path+'/draft');
+  const draftRoute=root+'/api/v1'+path+'/draft';
+  await page.route(draftRoute,async route=>{
+    if(route.request().method()!=='PUT')return route.continue();
+    const response=await route.fetch();
+    assert.equal(response.status(),200);
+    await route.abort('failed');
+  },{times:1});
+  await memory.fill('384');
+  await page.getByText('Lưu thất bại',{exact:true}).waitFor();
+  assert.equal(await memory.inputValue(),'384');
+  const committed=await api(path+'/draft');
+  assert.equal(committed.revision,beforeRetry.revision+1);
+  await page.getByRole('button',{name:'Lưu ngay'}).click();
+  const retried=await saved();
+  assert.equal(retried.revision,committed.revision);
+  assert.equal(retried.snapshot.nodes[0].config.MemorySize,384);
+
   const warning = validation.getByRole('article', { name: 'Lambda Function · Thiếu đơn vị yêu cầu tính phí' });
   await warning.getByText('Cảnh báo', { exact: true }).waitFor();
   await warning.getByText(/Nhập số đơn vị AWS tính phí/).waitFor();
@@ -232,6 +314,7 @@ try {
   await sourceSelect.press('End');
   const sourceMenu = page.getByRole('listbox', { name: 'Nguồn' });
   await sourceMenu.waitFor();
+  await audit('select-open-dark');
   assert.equal(await sourceMenu.evaluate(menu => menu.matches(':popover-open')), true);
   assert.equal(await sourceMenu.evaluate(menu => getComputedStyle(menu).backgroundColor), 'rgb(24, 34, 52)');
   assert.equal(await sourceMenu.getByRole('option', { name: 'Chọn nguồn' }).getAttribute('aria-selected'), 'true');
@@ -243,9 +326,16 @@ try {
   assert.equal(await sourceMenu.getByRole('option', { name: http.label }).getAttribute('id'), active);
   await sourceSelect.press('Enter');
   assert.match(await sourceSelect.textContent(), /HTTP API/);
-  await choose('Đích', handler.label);
-  await choose('Loại', 'invokes');
-  await page.getByRole('button', { name: 'Thêm kết nối', exact: true }).click();
+  const targetControl=page.getByRole('combobox',{name:'Đích',exact:true});
+  await tabTo(targetControl);
+  await page.keyboard.press(handler.label[0].toLowerCase());
+  await page.keyboard.press('Enter');
+  const typeControl=page.getByRole('combobox',{name:'Loại',exact:true});
+  await tabTo(typeControl);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await tabTo(page.getByRole('button',{name:'Thêm kết nối',exact:true}));
+  await page.keyboard.press('Enter');
   assert.equal((await saved()).snapshot.edges[0].type, 'invokes');
   const beforeLayout = await saved();
   await page.getByRole('button', { name: 'Tự bố trí' }).click();
@@ -283,6 +373,7 @@ try {
   const instanceMenu = page.getByRole('listbox', { name: 'Loại máy EC2', exact: true });
   const instanceSearch = page.getByRole('combobox', { name: 'Tìm trong danh mục', exact: true });
   await instanceMenu.waitFor();
+  await audit('searchable-select-dark');
   assert.equal(await instanceMenu.evaluate(menu => getComputedStyle(menu.closest('[popover]')).backgroundColor), 'rgb(24, 34, 52)');
   await instanceSearch.fill('t3.micro');
   assert.equal(await instanceMenu.getByRole('option').count(), 1);
@@ -414,12 +505,46 @@ try {
   await page.waitForFunction(prior => document.querySelector('.react-flow__viewport')?.style.transform !== prior, beforePan);
   const panFps = await sampling;
   assert.equal((await api(path + '/draft')).snapshot.edges.length, 150);
+  assert.ok(panFps>=30, 'Editor pan must sustain 30 FPS');
+  const timings={read:[],save:[],estimate:[],review:[]};
+  async function timed(kind, operation) {
+    const start=performance.now();const value=await operation();timings[kind].push(performance.now()-start);return value;
+  }
+  let benchmarkDraft=await api(path+'/draft');
+  const pricing=(await api(path+'/estimate-foundation')).pricingSnapshotId;
+  for(let i=0;i<20;i++){
+    await timed('read',()=>api(path+'/draft'));
+    const snapshot=structuredClone(benchmarkDraft.snapshot);
+    // Unique semantic graphs defeat the calculation/result cache while the pricing release remains pinned.
+    snapshot.nodes[0].label='Benchmark worker '+randomUUID();
+    benchmarkDraft=await timed('save',()=>api(path+'/draft','PUT',{snapshot,expectedRevision:benchmarkDraft.revision}));
+    const estimate=await timed('estimate',()=>api(path+'/cost-estimates','POST',{expectedRevision:benchmarkDraft.revision,pricingSnapshotId:pricing}));
+    assert.equal(estimate.pricingSnapshotId,pricing);
+    const review=await timed('review',()=>api(path+'/reviews','POST',{expectedRevision:benchmarkDraft.revision,estimateId:estimate.id}));
+    assert.equal(review.coverage.ruleCount,8);
+  }
+  const benchmark=Object.fromEntries(Object.entries(timings).map(([key,values])=>[key,Math.round(values.sort((a,b)=>a-b)[Math.ceil(values.length*0.95)-1])]));
+  console.log('API benchmark p95(ms)',JSON.stringify(benchmark));
+  assert.ok(benchmark.read<=500&&benchmark.save<=500&&benchmark.estimate<=2000&&benchmark.review<=1000,JSON.stringify(benchmark));
+
   await page.getByRole('button', { name: '← Projects' }).click();
-  await cleanup();
+  await page.getByRole('button',{name:'Xoá',exact:true}).click();
+  const projectDelete=page.getByRole('dialog',{name:'Xoá project'});
+  await projectDelete.getByRole('button',{name:'Hủy',exact:true}).click();
+  assert.ok(await api(path+'/draft'));
+  await page.getByRole('button',{name:'Xoá',exact:true}).click();
+  await projectDelete.getByRole('button',{name:'Xoá project',exact:true}).click();
+  await page.getByRole('heading',{name:name+' updated'}).waitFor({state:'hidden'});
+  assert.equal((await page.request.get(root+'/api/v1'+path+'/draft',{headers:{Authorization:auth}})).status(),404);
   cleanup = undefined;
   await page.getByLabel('Tên project').fill('Template smoke ' + randomUUID().slice(0,8));
   await choose('AWS Region', 'N. Virginia');
   const template = (await api('/templates')).items.find(item => item.id === 'T-03');
+  for(const entry of (await api('/templates')).items){
+    await choose('Kiến trúc mẫu',entry.name);
+    await page.locator('.template-preview').getByText(entry.flow,{exact:true}).waitFor();
+    assert.ok(await page.locator('.template-preview li').count()>0);
+  }
   await choose('Kiến trúc mẫu', template.name);
   const templateCreated = page.waitForResponse(response => response.url().endsWith('/api/v1/projects') && response.request().method() === 'POST');
   await page.getByRole('button', { name: 'Tạo project' }).click();
@@ -432,7 +557,13 @@ try {
   await page.getByText('Lưu lượng và yêu cầu',{exact:true}).click();
   await page.getByRole('textbox', { name: 'Ngân sách hằng tháng', exact: true }).fill('42.50');
   await page.getByText('Đã lưu',{exact:true}).waitFor();
-  assert.equal((await api(templatePath + '/draft')).snapshot.constraints.monthlyBudget.value,'42.50');
+  const rto=page.getByRole('textbox',{name:'Thời gian khôi phục mục tiêu (RTO)',exact:true});
+  const rpo=page.getByRole('textbox',{name:'Mức mất dữ liệu có thể chấp nhận (RPO)',exact:true});
+  await rto.fill('60');await rpo.fill('15');
+  await page.getByText('Đã lưu',{exact:true}).waitFor();
+  const requirements=(await api(templatePath+'/draft')).snapshot.constraints;
+  assert.equal(requirements.monthlyBudget.value,'42.50');
+  assert.equal(requirements.rto.value,'60');assert.equal(requirements.rpo.value,'15');
   await page.getByText('Ước tính chi phí',{exact:true}).click();
   await page.getByRole('button',{name:'Tính chi phí'}).click();
   const cost = page.locator('.cost-panel');
@@ -441,6 +572,8 @@ try {
   await cost.getByText('Dự phóng 12 tháng', { exact: true }).waitFor();
   await cost.getByText(/hạng mục đã tính · .* chưa tính/).waitFor();
   await cost.getByText('Application Load Balancer', { exact: true }).waitFor();
+  await cost.getByRole('group',{name:'Tổng quan chi phí'}).waitFor();
+  await audit('cost-dark');
   if (process.env.DESIGN_SCREENSHOTS) {
     await page.getByRole('button', { name: 'Chuyển sang giao diện sáng' }).click();
     await page.locator('html[data-theme=light]').waitFor();
@@ -456,6 +589,7 @@ try {
   await cost.locator('summary').filter({ hasText: /^Giờ chạy ALB/ }).click();
   const awsPriceLink = cost.getByRole('link', { name: 'Bảng giá AWS' });
   await awsPriceLink.waitFor();
+  await cost.getByText('Khu vực áp dụng giá',{exact:true}).first().waitFor();
   assert.match(await awsPriceLink.getAttribute('href'), /pricing\.us-east-1\.amazonaws\.com/);
   await cost.getByText('Chi tiết đơn giá', { exact: true }).click();
   await cost.getByText('So sánh kịch bản', { exact: true }).click();
@@ -471,6 +605,7 @@ try {
   await reviewPanel.getByRole('button',{name:'Chạy đánh giá'}).click();
   const ssh=reviewPanel.locator('.review-card').filter({hasText:'Chính sách SSH cho phép nguồn công khai'}).first();
   await ssh.getByText('Cần khắc phục',{exact:true}).waitFor();
+  await audit('review-dark');
   await ssh.getByText('Bằng chứng và chi tiết kỹ thuật',{exact:true}).click();
   await ssh.getByRole('link',{name:'Tài liệu AWS ↗'}).waitFor();
   await ssh.getByRole('button',{name:'Định vị tài nguyên'}).click();
@@ -491,12 +626,14 @@ try {
   await compare.getByText('Vẫn tồn tại',{exact:true}).first().waitFor();
   await compare.getByRole('img',{name:'Bản cơ sở'}).waitFor();
   await compare.getByRole('img',{name:'Phương án'}).waitFor();
+  await audit('compare-dark');
   if(process.env.DESIGN_SCREENSHOTS) await compare.screenshot({path:'.local/design/studio-compare-dark.png'});
   await compare.getByRole('button',{name:'Đóng so sánh'}).click();
   await page.getByRole('button',{name:'Chuyển sang giao diện sáng'}).click();
   await page.getByRole('button',{name:'Xuất',exact:true}).click();
   const exportDialog=page.getByRole('dialog',{name:'Xuất kiến trúc'});
   const jsonDownload=page.waitForEvent('download');
+  await audit('export-light');
   await exportDialog.getByRole('button',{name:'Tải JSON'}).click();
   const json=JSON.parse(await readFile(await (await jsonDownload).path(),'utf8'));
   assert.deepEqual(json,(await api(templatePath+'/draft')).snapshot);
@@ -529,12 +666,46 @@ try {
   await preview.getByText('Bản xem trước',{exact:true}).waitFor({timeout:30_000});
   await preview.getByText(/hạng mục|chưa tính/).waitFor();
   assert.deepEqual((await api(templatePath+'/draft')).snapshot,json);
-  assert.equal(await agentPanel.getByRole('button',{name:'Áp dụng',exact:true}).count(),0);
+  const beforeApply=await api(templatePath+'/draft');
+  await preview.getByRole('button',{name:'Xem và duyệt đề xuất'}).click();
+  const proposalDialog=page.getByRole('dialog',{name:'Duyệt đề xuất kiến trúc'});
+  await proposalDialog.getByRole('img',{name:'Bản cơ sở'}).waitFor();
+  await proposalDialog.getByRole('img',{name:'Phương án'}).waitFor();
+  await audit('proposal-light');
+  await choose('Chế độ xem sơ đồ','Chỉ phương án');
+  await proposalDialog.getByRole('img',{name:'Phương án'}).waitFor();
+  assert.equal(await proposalDialog.getByRole('img',{name:'Bản cơ sở'}).count(),0);
+  await choose('Chế độ xem sơ đồ','Đối chiếu hai bản');
+  await proposalDialog.getByRole('img',{name:'Bản cơ sở'}).waitFor();
+  await proposalDialog.getByRole('button',{name:'Áp dụng đề xuất'}).click();
+  assert.deepEqual((await api(templatePath+'/draft')).snapshot,beforeApply.snapshot);
+  await proposalDialog.getByRole('button',{name:'Xác nhận',exact:true}).click();
+  await proposalDialog.getByText(/Đã áp dụng vào bản nháp/).waitFor();
+  const afterApply=await api(templatePath+'/draft');
+  assert.equal(afterApply.revision,beforeApply.revision+1);
+  assert.equal(afterApply.snapshot.nodes.find(node=>node.id==='db').config.MultiAZ,true);
+  await proposalDialog.getByRole('button',{name:'Đóng',exact:true}).click();
+  await preview.getByRole('button',{name:'Xem và duyệt đề xuất'}).click();
+  await proposalDialog.getByText('Đã áp dụng',{exact:true}).waitFor();
+  assert.equal(await proposalDialog.getByRole('button',{name:'Áp dụng đề xuất'}).count(),0);
+  await proposalDialog.getByRole('button',{name:'Đóng',exact:true}).click();
+  await agentPanel.getByRole('textbox',{name:'Tin nhắn trợ lý'}).fill('Bật MultiAZ cho RDS');
+  await agentPanel.getByRole('button',{name:'Gửi yêu cầu'}).click();
+  await preview.nth(1).getByRole('button',{name:'Xem và duyệt đề xuất'}).click({timeout:30_000});
+  await proposalDialog.getByRole('button',{name:'Từ chối',exact:true}).click();
+  await proposalDialog.getByRole('button',{name:'Xác nhận',exact:true}).click();
+  await proposalDialog.getByText('Đã từ chối',{exact:true}).waitFor();
+  assert.equal((await api(templatePath+'/draft')).revision,afterApply.revision);
+  await proposalDialog.getByRole('button',{name:'Tạo lại đề xuất'}).click();
+  await proposalDialog.waitFor({state:'hidden'});
+  assert.equal(await agentPanel.getByRole('textbox',{name:'Tin nhắn trợ lý'}).inputValue(),'Bật MultiAZ cho RDS');
   if(process.env.DESIGN_SCREENSHOTS)await agentPanel.screenshot({path:'.local/design/studio-agent-light.png'});
 
   await cleanup();
   cleanup = undefined;
   assert.deepEqual(issues, []);
+  console.log('Accessibility totals',JSON.stringify(audits.map(({name,passed,violations,incomplete})=>({name,passed,violations:violations.length,incomplete}))));
+  assert.deepEqual(audits.flatMap(item=>item.violations.map(violation=>({screen:item.name,...violation}))),[], 'WCAG automated violations');
   console.log(JSON.stringify({ catalog: [12, 17], templateWorkloadPricing: true, architectureReview: true, agentConversation: true, agentProposal: true, versionComparison: true, jsonPngExport: true, workspacePanels: true, sharedDialogs: true, themedSelectOptions: true, serviceGuides: true, networkIcons: true, searchableInstanceTypes: true, localizedUsageFields: true, actionableValidation: true, canvas: true, dragAndDrop: true, layoutHashPreserved: true, invalidInput: true, undoRedo: true, nesting: true, reparent: true, cascadeDelete: true,
     conflictRecovery: true, restore: true, stress: { nodes: 100, edges: 150, browserMountMs: render, panFps } }));
 } catch (error) {

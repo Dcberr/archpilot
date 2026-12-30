@@ -116,6 +116,11 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
   const active = getEntity(graph, selected);
   const activeLink = graph.edges.find(link => link.id === selected);
   const inspectorRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // React Flow 12 exposes a label for Controls but no role prop on its Panel.
+    canvasRef.current?.querySelector('.react-flow__controls')?.setAttribute('role','group');
+  }, []);
 
   function locateIssue(id: string, field?: string) {
     setSelected(id);
@@ -358,7 +363,7 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
           </div>
         </div>
       </aside>
-      <section className="studio-canvas" aria-label="Canvas kiến trúc" onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; }} onDrop={drop}>
+      <section ref={canvasRef} className="studio-canvas" aria-label="Canvas kiến trúc" onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; }} onDrop={drop}>
         <div className="studio-counter">{graph.nodes.length} resource · {graph.groups.length} nhóm · {graph.edges.length} kết nối</div>
         <ReactFlow nodes={nodes} edges={renderedEdges} nodeTypes={nodeTypes} onNodesChange={changeNodes}
         onNodeClick={(_, item) => setSelected(item.id)} onEdgeClick={(_, edge) => setSelected(edge.id)}
@@ -366,7 +371,7 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
         onConnect={connectFlow} isValidConnection={canConnect}
         nodesDraggable={!locked} nodesConnectable={!locked} deleteKeyCode={null}
         elevateNodesOnSelect={false} panOnScroll zoomOnScroll={false} minZoom={0.06} maxZoom={2} fitView colorMode={theme}>
-          <Background color="var(--color-canvas-grid)" gap={canvasMetrics.gridGap} /><Controls /><MiniMap zoomable pannable nodeColor="var(--color-minimap-node)" />
+          <Background color="var(--color-canvas-grid)" gap={canvasMetrics.gridGap} /><Controls aria-label="Điều khiển sơ đồ" /><MiniMap zoomable pannable nodeColor="var(--color-minimap-node)" />
         </ReactFlow>
       </section>
       {panels.separator}
@@ -443,7 +448,7 @@ function Editor({ project, initial, versions, token, onBack, catalog: initialCat
             setSelected(id);
             if (focus && flow.getNode(id)) void flow.fitView({ nodes: [{ id }], duration: 160 });
           }} onError={setError} onPricing={setPricingSnapshotId} />
-        <AgentPanel projectId={project.id} token={token} revision={runtime.revision} disabled={runtime.dirty||locked} selectedId={active?.id} selectedLabel={active?.label} />
+        <AgentPanel projectId={project.id} token={token} revision={runtime.revision} disabled={runtime.dirty||locked} selectedId={active?.id} selectedLabel={active?.label} onApply={runtime.applyProposal} onRefresh={runtime.refreshForProposal} />
         <ReviewPanel graph={graph} projectId={project.id} token={token} revision={runtime.revision} disabled={runtime.dirty||locked} onLocate={locateIssue} onError={setError} pricingSnapshotId={pricingSnapshotId} onPricing={setPricingSnapshotId} />
         <ValidationPanel graph={graph} catalog={catalog} issues={runtime.issues} blocked={runtime.status === 'invalid'}
           updating={runtime.status === 'dirty' || runtime.status === 'saving'} onLocate={locateIssue} />
